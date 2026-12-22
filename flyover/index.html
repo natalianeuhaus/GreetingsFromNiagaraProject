@@ -649,8 +649,8 @@ const clampZoom=zoom=>Math.min(18,Math.max(8,zoom));
 function updateZoomControls(){zoomInButton.disabled=map.getZoom()>=18;zoomOutButton.disabled=map.getZoom()<=8;}
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let playing=false,runId=0,sceneIndex=0,panIndex=0,phase="opening";
-// Manual exploration interrupts the current flight and resumes it after inactivity.
-const manualIdleMs=10000;
+// Give the pointer/Leaflet release events a moment to settle, then continue the flight immediately.
+const manualReleaseMs=120;
 let manualActive=false,manualResumeTimer=null;
 const activePointers=new Set();
 const isActive=id=>playing&&id===runId;
@@ -754,12 +754,12 @@ function beginManual(){
   if(!manualActive){pause();manualActive=true;}
   clearTimeout(manualResumeTimer);manualResumeTimer=null;
 }
-function resumeAfterIdle(){
+function resumeAfterInteraction(){
   if(!manualActive||activePointers.size)return;
   clearTimeout(manualResumeTimer);
   manualResumeTimer=setTimeout(()=>{
     manualResumeTimer=null;manualActive=false;play();
-  },manualIdleMs);
+  },manualReleaseMs);
 }
 const mapSurface=map.getContainer();
 mapSurface.addEventListener("pointerdown",event=>{
@@ -769,13 +769,13 @@ mapSurface.addEventListener("pointerdown",event=>{
 },true);
 function releasePointer(event){
   if(!activePointers.delete(event.pointerId))return;
-  resumeAfterIdle();
+  resumeAfterInteraction();
 }
 window.addEventListener("pointerup",releasePointer,true);
 window.addEventListener("pointercancel",releasePointer,true);
-window.addEventListener("blur",()=>{activePointers.clear();resumeAfterIdle();});
+window.addEventListener("blur",()=>{activePointers.clear();resumeAfterInteraction();});
 map.on("dragstart",beginManual);
-map.on("dragend",resumeAfterIdle);
+map.on("dragend",resumeAfterInteraction);
 function changeZoom(delta){
   const next=clampZoom(map.getZoom()+delta);
   if(next===map.getZoom())return;
@@ -783,13 +783,13 @@ function changeZoom(delta){
   map.setZoom(next,{animate:false});
   zoomOffset=next-baseZoom;
   updateZoomControls();
-  resumeAfterIdle();
+  resumeAfterInteraction();
 }
 zoomInButton.addEventListener("click",()=>changeZoom(1));
 zoomOutButton.addEventListener("click",()=>changeZoom(-1));
 map.on("zoomend",()=>{
   updateZoomControls();
-  if(manualActive){zoomOffset=map.getZoom()-baseZoom;resumeAfterIdle();}
+  if(manualActive){zoomOffset=map.getZoom()-baseZoom;resumeAfterInteraction();}
 });
 const informationPanel=document.getElementById("informationPanel");
 const informationPanelToggle=document.getElementById("informationPanelToggle");
