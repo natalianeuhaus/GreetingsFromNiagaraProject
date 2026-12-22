@@ -203,8 +203,8 @@
 
 
   <div id="processView" class="active view">
-    <details class="process-group" id="federalProgram">
-      <summary>Federal Program</summary>
+    <details class="process-group" id="federalProgram" open>
+      <summary>Federal Program: Radioactive Waste</summary>
       <div class="process-group-body">
         <p class="process-intro">Follow the regional uranium-processing chain that supported the Manhattan Project and the nuclear buildup that followed during the Cold War. Expand a stage for historical context, then select <strong>Show on map</strong> to zoom to the corresponding facility and display its numbered label.</p>
 
@@ -263,7 +263,7 @@
     </details>
 
     <details class="process-group" id="commercialIndustry">
-      <summary>Commercial Industry</summary>
+      <summary>Industrial Radioactive Waste</summary>
       <div class="process-group-body">
         <p class="process-intro">Explore industrial operations that generated radioactive waste independently of the federal nuclear program, before, during, and after the Manhattan Project, and sites where industrial fill was later discovered. The same factory may have participated in both histories. Select <strong>Show on map</strong> to locate a facility or related property.</p>
         <details class="process-step commercial-step">
@@ -1880,7 +1880,7 @@ L.DomEvent.on(button,"click",e=>{
   return wrap;
 };
 
-radiationGuide.addTo(map);
+// The sidebar Legend tab remains available; the redundant right-side legend is not mounted.
 
 // Keep the 1978–1979 aerial radiological survey visible and checked on first load.
 if(!map.hasLayer(aerial1979Layer)) aerial1979Layer.addTo(map);
