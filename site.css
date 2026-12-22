@@ -596,7 +596,7 @@ body.menu-open{overflow:hidden}
   animation:global-menu-enter .34s cubic-bezier(.22,.75,.28,1);
 }
 @keyframes global-menu-enter{
-  from{transform:translateX(-34px);opacity:.25}
+  from{transform:translateX(34px);opacity:.25}
   to{transform:translateX(0);opacity:1}
 }
 .global-menu-button,
@@ -717,10 +717,7 @@ body.menu-open{overflow:hidden}
 .button-link:focus-visible{
   transform:translateY(-2px);
 }
-.site-wordmark:hover,
-.site-wordmark:focus-visible{
-  letter-spacing:.145em;
-}
+
 @media(prefers-reduced-motion:reduce){
   .global-menu-panel{
     animation:none;
@@ -1805,5 +1802,66 @@ html{
   html,
   body.site-page {
     touch-action:auto;
+  }
+}
+
+
+/* v1.6 — stationary project masthead, matching The Price of Gold. */
+.site-page .site-header{
+  justify-content:flex-start;
+  padding:0 calc(144px + env(safe-area-inset-right,0px)) 0 max(22px,env(safe-area-inset-left,0px));
+}
+.site-wordmark,
+.site-wordmark:hover,
+.site-wordmark:focus-visible{
+  font:700 12px/1 monospace!important;
+  letter-spacing:.12em!important;
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+}
+.site-wordmark:focus-visible{
+  outline:1px solid currentColor;
+  outline-offset:4px;
+}
+.global-menu-button{
+  left:auto;
+  right:env(safe-area-inset-right,0px);
+  height:64px;
+  justify-content:center;
+  font:700 12px/1 monospace;
+  letter-spacing:.12em;
+}
+.global-menu-button:hover,
+.global-menu-button:focus-visible{
+  transform:none;
+}
+.global-menu-panel{
+  inset:0 0 0 auto;
+  box-shadow:-12px 0 32px rgba(0,0,0,.34);
+}
+.global-menu-kicker{
+  font-family:monospace;
+}
+.global-menu-nav a{
+  font:400 clamp(18px,2.4vw,26px)/1.25 monospace;
+}
+.global-menu-social-title,
+.global-menu-social-links a,
+.global-menu-social-links button{
+  font-family:monospace;
+}
+@media(max-width:700px){
+  .site-page .site-header{
+    padding:0 calc(112px + env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));
+  }
+  .site-wordmark,
+  .site-wordmark:hover,
+  .site-wordmark:focus-visible{
+    font-size:11px!important;
+  }
+  .global-menu-button{
+    height:54px;
+    font-size:11px;
   }
 }
