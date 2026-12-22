@@ -70,11 +70,16 @@ body{color:#f0ece2;font-family:Arial,Helvetica,sans-serif}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-// Site centers come from the Greetings from Niagara research map. The Falls
-// and gorge coordinates frame the water rather than representing survey sites.
+// Follow the map's federal processing chain, commercial industry, disposal,
+// historical survey areas, and brownfields before returning to the Falls.
+// Historical survey shots frame broad public landscapes, not individual anomalies.
+// Site centers come from the research map; survey-area reference locations include
+// public EPA records, NY State Parks, and the 1985 report's Grand Island corridor.
 // This is an artistic flight, not a reconstruction of historical transport routes.
+// No contemporary survey overlays or markers are loaded.
 const scenes=[
   {
+    "group": "Opening",
     "name": "Niagara Falls",
     "center": [
       43.0801,
@@ -91,14 +96,51 @@ const scenes=[
     ]
   },
   {
-    "name": "Former LOOW and NFSS",
+    "group": "Federal nuclear program",
+    "name": "Linde — Tonawanda",
+    "center": [
+      42.996023,
+      -78.90016
+    ],
+    "zoom": 15,
+    "transferZoom": 11,
+    "transferDuration": 25,
+    "pan": []
+  },
+  {
+    "group": "Federal nuclear program",
+    "name": "Electromet — Niagara Falls",
+    "center": [
+      43.087171,
+      -79.006905
+    ],
+    "zoom": 16,
+    "transferZoom": 12,
+    "transferDuration": 24,
+    "pan": []
+  },
+  {
+    "group": "Federal nuclear program",
+    "name": "Hooker Chemical",
+    "center": [
+      43.078944,
+      -79.012715
+    ],
+    "zoom": 16,
+    "transferZoom": 15,
+    "transferDuration": 13,
+    "pan": []
+  },
+  {
+    "group": "Federal nuclear program",
+    "name": "LOOW / Niagara Falls Storage Site",
     "center": [
       43.2235,
       -78.9565
     ],
     "zoom": 15,
     "transferZoom": 12,
-    "transferDuration": 23,
+    "transferDuration": 24,
     "pan": [
       [
         43.2275,
@@ -107,99 +149,92 @@ const scenes=[
     ]
   },
   {
-    "name": "Guterl / Simonds Steel, Lockport",
+    "group": "Federal nuclear program",
+    "name": "Bliss & Laughlin — Buffalo",
     "center": [
-      43.15669,
-      -78.711665
+      42.840727,
+      -78.833287
     ],
     "zoom": 16,
-    "transferZoom": 12,
-    "transferDuration": 26,
+    "transferZoom": 10,
+    "transferDuration": 30,
     "pan": []
   },
   {
-    "name": "Tonawanda — Linde, Ashland and Seaway",
-    "center": [
-      42.996023,
-      -78.90016
-    ],
-    "zoom": 15,
-    "transferZoom": 11,
-    "transferDuration": 28,
-    "pan": [
-      [
-        43.002581,
-        -78.905652
-      ],
-      [
-        43.000263,
-        -78.914423
-      ]
-    ]
-  },
-  {
-    "name": "South Buffalo — Republic Steel and Bliss & Laughlin",
-    "center": [
-      42.85879,
-      -78.840939
-    ],
-    "zoom": 15,
-    "transferZoom": 12,
-    "transferDuration": 23,
-    "pan": [
-      [
-        42.840727,
-        -78.833287
-      ]
-    ]
-  },
-  {
-    "name": "Lackawanna — Bethlehem Steel",
+    "group": "Federal nuclear program",
+    "name": "Bethlehem Steel — Lackawanna",
     "center": [
       42.82158,
       -78.85913
     ],
     "zoom": 15,
-    "transferZoom": 14,
-    "transferDuration": 15,
+    "transferZoom": 13,
+    "transferDuration": 17,
     "pan": []
   },
   {
-    "name": "Tonawanda Coke and the Niagara River corridor",
+    "group": "Federal nuclear program",
+    "name": "Guterl — Lockport",
     "center": [
-      42.98248,
-      -78.92662
+      43.15669,
+      -78.711665
+    ],
+    "zoom": 16,
+    "transferZoom": 10,
+    "transferDuration": 30,
+    "pan": []
+  },
+  {
+    "group": "Federal nuclear program",
+    "name": "Carborundum — Niagara Falls",
+    "center": [
+      43.0832,
+      -79.038756
     ],
     "zoom": 15,
     "transferZoom": 11,
-    "transferDuration": 26,
-    "pan": []
+    "transferDuration": 29,
+    "pan": [
+      [
+        43.07946,
+        -79.039167
+      ]
+    ]
   },
   {
-    "name": "Wheatfield — Bell Aerospace and Love Canal",
+    "group": "Federal nuclear program",
+    "name": "Bell Aerospace — Wheatfield",
     "center": [
       43.103972,
       -78.929433
     ],
     "zoom": 15,
     "transferZoom": 12,
-    "transferDuration": 23,
-    "pan": [
-      [
-        43.081642,
-        -78.949723
-      ]
-    ]
+    "transferDuration": 21,
+    "pan": []
   },
   {
-    "name": "Sabre Park and Union Carbide landfill",
+    "group": "Industrial radioactive waste",
+    "name": "Oldbury / Hooker complex",
     "center": [
-      43.094961,
-      -78.984213
+      43.078944,
+      -79.012715
     ],
     "zoom": 15,
-    "transferZoom": 14,
-    "transferDuration": 17,
+    "transferZoom": 13,
+    "transferDuration": 18,
+    "pan": []
+  },
+  {
+    "group": "Industrial radioactive waste",
+    "name": "Commercial Electromet and Union Carbide landfill",
+    "center": [
+      43.079676,
+      -79.008299
+    ],
+    "zoom": 15,
+    "transferZoom": 15,
+    "transferDuration": 12,
     "pan": [
       [
         43.091907,
@@ -208,48 +243,214 @@ const scenes=[
     ]
   },
   {
-    "name": "Buffalo Avenue — Hooker, Electromet, Carborundum",
+    "group": "Industrial radioactive waste",
+    "name": "TAM Ceramics",
     "center": [
-      43.078944,
-      -79.012715
+      43.129829,
+      -79.038393
+    ],
+    "zoom": 16,
+    "transferZoom": 13,
+    "transferDuration": 17,
+    "pan": []
+  },
+  {
+    "group": "Industrial radioactive waste",
+    "name": "Republic Steel / Riverbend — Buffalo",
+    "center": [
+      42.85879,
+      -78.840939
     ],
     "zoom": 15,
-    "transferZoom": 14,
-    "transferDuration": 17,
+    "transferZoom": 10,
+    "transferDuration": 30,
+    "pan": []
+  },
+  {
+    "group": "Industrial radioactive waste",
+    "name": "Globe Metallurgical and former Vanadium plant",
+    "center": [
+      43.12258,
+      -79.04165
+    ],
+    "zoom": 15,
+    "transferZoom": 10,
+    "transferDuration": 30,
     "pan": [
       [
-        43.079676,
-        -79.008299
-      ],
-      [
-        43.0832,
-        -79.038756
+        43.123648,
+        -79.032669
       ]
     ]
   },
   {
-    "name": "Witmer Road Drive-In, Hyde Park, TAM and Highland Avenue",
+    "group": "Industrial radioactive waste",
+    "name": "Tonawanda Coke",
     "center": [
-      43.12956,
-      -79.01156
+      42.98248,
+      -78.92662
     ],
     "zoom": 15,
+    "transferZoom": 12,
+    "transferDuration": 24,
+    "pan": []
+  },
+  {
+    "group": "Disposal and reuse",
+    "name": "Ashland and Seaway",
+    "center": [
+      43.002581,
+      -78.905652
+    ],
+    "zoom": 15,
+    "transferZoom": 13,
+    "transferDuration": 19,
+    "pan": [
+      [
+        43.000263,
+        -78.914423
+      ]
+    ]
+  },
+  {
+    "group": "Disposal and reuse",
+    "name": "102nd Street landfill and Love Canal",
+    "center": [
+      43.073889,
+      -78.95
+    ],
+    "zoom": 15,
+    "transferZoom": 12,
+    "transferDuration": 21,
+    "pan": [
+      [
+        43.081642,
+        -78.949723
+      ]
+    ]
+  },
+  {
+    "group": "Disposal and reuse",
+    "name": "Hooker Hyde Park landfill",
+    "center": [
+      43.131627,
+      -79.039687
+    ],
+    "zoom": 15,
+    "transferZoom": 13,
+    "transferDuration": 21,
+    "pan": []
+  },
+  {
+    "group": "Historical radiological surveys",
+    "name": "Pletcher Road / LOOW survey area",
+    "center": [
+      43.2235,
+      -78.9565
+    ],
+    "zoom": 14,
+    "transferZoom": 12,
+    "transferDuration": 21,
+    "pan": []
+  },
+  {
+    "group": "Historical radiological surveys",
+    "name": "Upper Mountain Road / Lewiston survey area",
+    "center": [
+      43.15618,
+      -79.01842
+    ],
+    "zoom": 14,
+    "transferZoom": 13,
+    "transferDuration": 17,
+    "pan": []
+  },
+  {
+    "group": "Historical radiological surveys",
+    "name": "Military Road / Reservoir State Park and Witmer Road Drive-In (2020 survey)",
+    "center": [
+      43.13004,
+      -79.01092
+    ],
+    "zoom": 15,
+    "transferZoom": 13,
+    "transferDuration": 15,
+    "pan": [
+      [
+        43.12956,
+        -79.01156
+      ]
+    ]
+  },
+  {
+    "group": "Historical radiological surveys",
+    "name": "Grand Island Boulevard survey corridor",
+    "center": [
+      43.047141,
+      -78.985624
+    ],
+    "zoom": 14,
+    "transferZoom": 12,
+    "transferDuration": 21,
+    "pan": []
+  },
+  {
+    "group": "Historical radiological surveys",
+    "name": "Niagara Falls city survey corridors — Buffalo Avenue and Portage Road",
+    "center": [
+      43.0832,
+      -79.038756
+    ],
+    "zoom": 14,
     "transferZoom": 13,
     "transferDuration": 18,
     "pan": [
       [
-        43.131627,
-        -79.039687
-      ],
-      [
-        43.129829,
-        -79.038393
-      ],
-      [
-        43.1162,
-        -79.0458
+        43.08192,
+        -79.05686
       ]
     ]
+  },
+  {
+    "group": "Brownfields and redevelopment",
+    "name": "Sabre Park / Fashion Outlets",
+    "center": [
+      43.097646,
+      -78.978438
+    ],
+    "zoom": 15,
+    "transferZoom": 13,
+    "transferDuration": 18,
+    "pan": []
+  },
+  {
+    "group": "Brownfields and redevelopment",
+    "name": "Power City Warehouse / Tracts I and II",
+    "center": [
+      43.1162,
+      -79.0458
+    ],
+    "zoom": 16,
+    "transferZoom": 13,
+    "transferDuration": 19,
+    "pan": [
+      [
+        43.115557,
+        -79.046669
+      ]
+    ]
+  },
+  {
+    "group": "Brownfields and redevelopment",
+    "name": "Buffalo Avenue redevelopment",
+    "center": [
+      43.08245,
+      -79.05682
+    ],
+    "zoom": 16,
+    "transferZoom": 13,
+    "transferDuration": 19,
+    "pan": []
   }
 ];
 const map=L.map("map",{
@@ -307,7 +508,7 @@ async function dissolve(shot,id,hold){
 }
 async function glide(target,duration,id){
   if(!isActive(id))return false;
-  if(map.distance(map.getCenter(),L.latLng(target))<=4)return true;
+  if(map.distance(map.getCenter(),L.latLng(target))<=75)return true;
   await new Promise(resolve=>{
     let timer;
     const finish=()=>{clearTimeout(timer);map.off("moveend",finish);resolve()};
