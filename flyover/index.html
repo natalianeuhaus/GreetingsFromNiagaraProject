@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flyover | Greetings from Niagara</title>
+<meta name="description" content="A continuous aerial journey through the landscape of Niagara and Erie counties.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../site.css?v=1.8">
+<link rel="stylesheet" href="../map-title-button.css?v=2.3">
+<style>
+html,body,#map{margin:0;width:100%;height:100%;overflow:hidden;background:#070707}
+body{color:#f0ece2;font-family:Arial,Helvetica,sans-serif}
+#map{position:fixed;inset:0}
+.flyover-shutter{position:absolute;inset:0;z-index:800;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.65s ease-in-out}
+.flyover-shutter.covered{opacity:1;transition:none}
+.flyover-shutter img{position:absolute;display:block;max-width:none!important;max-height:none!important;pointer-events:none;user-select:none}
+.flyover-play{position:fixed;z-index:1100;bottom:calc(32px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff55;background:#080808cc;color:#f0ece2;cursor:pointer;font:18px/1 Arial,sans-serif;transition:background .2s}
+.flyover-play:hover,.flyover-play:focus-visible{background:#070707;outline:1px solid #f0ece2}
+.flyover-play svg{width:18px;height:18px;fill:currentColor}
+.leaflet-container .leaflet-control-attribution{font-size:10px}
+@media(prefers-reduced-motion:reduce){.flyover-shutter{transition:none}}
+</style>
+</head>
+<body>
+<button class="global-menu-button global-menu-button--map" type="button"
+  aria-expanded="false" aria-controls="globalSiteMenu">
+  <span class="global-menu-lines" aria-hidden="true"></span>
+  <span>MENU</span>
+</button>
+
+<div id="globalSiteMenu" class="global-menu" hidden>
+  <div class="global-menu-backdrop" data-close-menu></div>
+  <div class="global-menu-panel" role="dialog" aria-modal="true" aria-label="Website menu">
+    <button class="global-menu-close" type="button" aria-label="Close menu" data-close-menu>×</button>
+    <p class="global-menu-kicker">GREETINGS FROM NIAGARA</p>
+    <nav class="global-menu-nav" aria-label="Main navigation">
+      <a href="../index.html">Interactive Map</a>
+      <a class="active" href="./" aria-current="page">Flyover</a>
+      <a href="../about.html">About</a>
+      <a href="../history.html">History</a>
+      <a href="../voices.html">Voices from Niagara</a>
+      <a href="../share.html">Share Your Story</a>
+      <a href="../archive.html">The Evidence</a>
+      <a href="../necra.html">Survey Updates &amp; Resources</a>
+      <a href="../reca-eeoicpa.html">RECA &amp; EEOICPA</a>
+      <a href="../exhibitions.html">Exhibitions</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+
+    <div class="global-menu-social" aria-label="Social media and sharing">
+      <p class="global-menu-social-title">FOLLOW / SHARE</p>
+      <div class="global-menu-social-links">
+        <a href="https://www.instagram.com/natalia.neuhaus/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <button type="button" data-share-action="facebook">Facebook</button>
+        <button type="button" data-share-action="x">X</button>
+        <button type="button" data-share-action="copy">Copy link</button>
+        <button type="button" data-share-action="email">Email</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<header class="site-header map-site-header">
+  <a class="site-wordmark" href="../index.html">GREETINGS FROM NIAGARA</a>
+</header>
+<div id="map" role="img" aria-label="Unlabeled aerial imagery of the Niagara and Erie industrial landscape"></div>
+<button type="button" class="flyover-play" id="flyoverPlay" aria-label="Pause flyover" title="Pause flyover"></button>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+// Site centers come from the Greetings from Niagara research map. The Falls
+// and gorge coordinates frame the water rather than representing survey sites.
+// This is an artistic flight, not a reconstruction of historical transport routes.
+const scenes=[
+  {
+    "name": "Niagara Falls",
+    "center": [
+      43.0801,
+      -79.0748
+    ],
+    "zoom": 15,
+    "transferZoom": 13,
+    "transferDuration": 20,
+    "pan": [
+      [
+        43.0873,
+        -79.0659
+      ]
+    ]
+  },
+  {
+    "name": "Former LOOW and NFSS",
+    "center": [
+      43.2235,
+      -78.9565
+    ],
+    "zoom": 15,
+    "transferZoom": 12,
+    "transferDuration": 23,
+    "pan": [
+      [
+        43.2275,
+        -78.976389
+      ]
+    ]
+  },
+  {
+    "name": "Guterl / Simonds Steel, Lockport",
+    "center": [
+      43.15669,
+      -78.711665
+    ],
+    "zoom": 16,
+    "transferZoom": 12,
+    "transferDuration": 26,
+    "pan": []
+  },
+  {
+    "name": "Tonawanda — Linde, Ashland and Seaway",
+    "center": [
+      42.996023,
+      -78.90016
+    ],
+    "zoom": 15,
+    "transferZoom": 11,
+    "transferDuration": 28,
+    "pan": [
+      [
+        43.002581,
+        -78.905652
+      ],
+      [
+        43.000263,
+        -78.914423
+      ]
+    ]
+  },
+  {
+    "name": "South Buffalo — Republic Steel and Bliss & Laughlin",
+    "center": [
+      42.85879,
+      -78.840939
+    ],
+    "zoom": 15,
+    "transferZoom": 12,
+    "transferDuration": 23,
+    "pan": [
+      [
+        42.840727,
+        -78.833287
+      ]
+    ]
+  },
+  {
+    "name": "Lackawanna — Bethlehem Steel",
+    "center": [
+      42.82158,
+      -78.85913
+    ],
+    "zoom": 15,
+    "transferZoom": 14,
+    "transferDuration": 15,
+    "pan": []
+  },
+  {
+    "name": "Tonawanda Coke and the Niagara River corridor",
+    "center": [
+      42.98248,
+      -78.92662
+    ],
+    "zoom": 15,
+    "transferZoom": 11,
+    "transferDuration": 26,
+    "pan": []
+  },
+  {
+    "name": "Wheatfield — Bell Aerospace and Love Canal",
+    "center": [
+      43.103972,
+      -78.929433
+    ],
+    "zoom": 15,
+    "transferZoom": 12,
+    "transferDuration": 23,
+    "pan": [
+      [
+        43.081642,
+        -78.949723
+      ]
+    ]
+  },
+  {
+    "name": "Sabre Park and Union Carbide landfill",
+    "center": [
+      43.094961,
+      -78.984213
+    ],
+    "zoom": 15,
+    "transferZoom": 14,
+    "transferDuration": 17,
+    "pan": [
+      [
+        43.091907,
+        -78.999691
+      ]
+    ]
+  },
+  {
+    "name": "Buffalo Avenue — Hooker, Electromet, Carborundum",
+    "center": [
+      43.078944,
+      -79.012715
+    ],
+    "zoom": 15,
+    "transferZoom": 14,
+    "transferDuration": 17,
+    "pan": [
+      [
+        43.079676,
+        -79.008299
+      ],
+      [
+        43.0832,
+        -79.038756
+      ]
+    ]
+  },
+  {
+    "name": "Witmer Road Drive-In, Hyde Park, TAM and Highland Avenue",
+    "center": [
+      43.12956,
+      -79.01156
+    ],
+    "zoom": 15,
+    "transferZoom": 13,
+    "transferDuration": 18,
+    "pan": [
+      [
+        43.131627,
+        -79.039687
+      ],
+      [
+        43.129829,
+        -79.038393
+      ],
+      [
+        43.1162,
+        -79.0458
+      ]
+    ]
+  }
+];
+const map=L.map("map",{
+  zoomControl:false,scrollWheelZoom:false,dragging:false,touchZoom:false,boxZoom:false,
+  doubleClickZoom:false,keyboard:false,zoomAnimation:false,maxZoom:18
+}).setView(scenes[0].center,scenes[0].zoom,{animate:false});
+const imagery=L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{
+  maxNativeZoom:18,maxZoom:18,keepBuffer:4,updateWhenIdle:false,attribution:"Esri World Imagery"
+}).addTo(map);
+const shutter=document.createElement("div");
+shutter.className="flyover-shutter";shutter.setAttribute("aria-hidden","true");
+map.getContainer().append(shutter);
+const playButton=document.getElementById("flyoverPlay");
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let playing=false,runId=0,sceneIndex=0,panIndex=0,phase="opening";
+const isActive=id=>playing&&id===runId;
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function waitForTiles(id,timeout=8000){
+  const started=performance.now();
+  while(isActive(id)&&imagery.isLoading()&&performance.now()-started<timeout){
+    await delay(120);
+  }
+  return isActive(id);
+}
+function captureStill(){
+  const root=map.getContainer(),bounds=root.getBoundingClientRect();
+  const tiles=[...root.querySelectorAll(".leaflet-tile-pane img.leaflet-tile-loaded")]
+    .filter(tile=>tile.complete&&tile.naturalWidth&&getComputedStyle(tile).visibility!=="hidden")
+    .sort((a,b)=>(Number(a.parentElement.style.zIndex)||0)-(Number(b.parentElement.style.zIndex)||0));
+  const snapshot=document.createDocumentFragment();
+  for(const tile of tiles){
+    const rect=tile.getBoundingClientRect();
+    if(rect.right<=bounds.left||rect.left>=bounds.right||rect.bottom<=bounds.top||rect.top>=bounds.bottom)continue;
+    const still=document.createElement("img");still.src=tile.currentSrc||tile.src;still.alt="";
+    Object.assign(still.style,{left:(rect.left-bounds.left)+"px",top:(rect.top-bounds.top)+"px",width:rect.width+"px",height:rect.height+"px",opacity:getComputedStyle(tile).opacity});
+    snapshot.append(still);
+  }
+  shutter.replaceChildren(snapshot);
+  if(shutter.childElementCount)shutter.classList.add("covered");
+}
+async function dissolve(shot,id,hold){
+  // Keep the outgoing aerial photo intact while the next zoom loads.
+  captureStill();
+  await delay(180);
+  if(!isActive(id))return false;
+  map.setView(shot.center,shot.zoom,{animate:false});
+  await delay(300);
+  if(!await waitForTiles(id,4000))return false;
+  shutter.classList.remove("covered");
+  await delay(1750);
+  if(!isActive(id))return false;
+  shutter.replaceChildren();
+  await delay(hold);
+  return isActive(id);
+}
+async function glide(target,duration,id){
+  if(!isActive(id))return false;
+  if(map.distance(map.getCenter(),L.latLng(target))<=4)return true;
+  await new Promise(resolve=>{
+    let timer;
+    const finish=()=>{clearTimeout(timer);map.off("moveend",finish);resolve()};
+    map.on("moveend",finish);
+    timer=setTimeout(finish,(duration+2)*1000);
+    map.panTo(target,{animate:true,duration,easeLinearity:.8});
+  });
+  if(!isActive(id))return false;
+  if(map.distance(map.getCenter(),L.latLng(target))>80){
+    await delay(250);
+    if(!isActive(id))return false;
+    return glide(target,Math.max(5,duration*.5),id);
+  }
+  return true;
+}
+async function run(id){
+  while(isActive(id)){
+    const scene=scenes[sceneIndex],next=scenes[(sceneIndex+1)%scenes.length];
+    if(phase==="opening"){
+      if(!await waitForTiles(id))return;
+      await delay(5000);
+      if(!isActive(id))return;
+      phase="local";
+    }else if(phase==="local"){
+      if(panIndex<scene.pan.length){
+        if(!await glide(scene.pan[panIndex],16,id))return;
+        panIndex++;
+      }else phase="pullback";
+    }else if(phase==="pullback"){
+      if(!await dissolve({center:map.getCenter(),zoom:next.transferZoom},id,2500))return;
+      phase="travel";
+    }else if(phase==="travel"){
+      if(!await glide(next.center,next.transferDuration,id))return;
+      phase="arrival";
+    }else if(phase==="arrival"){
+      if(!await dissolve(next,id,5500))return;
+      sceneIndex=(sceneIndex+1)%scenes.length;
+      panIndex=0;
+      phase="local";
+    }
+  }
+}
+function updateControl(){
+  const label=playing?"Pause flyover":"Play flyover";
+  playButton.setAttribute("aria-label",label);
+  playButton.title=label;
+  playButton.innerHTML=playing
+    ? '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14"/><rect x="12" y="3" width="4" height="14"/></svg>'
+    : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l13 7-13 7z"/></svg>';
+}
+function pause(){
+  playing=false;++runId;
+  map.stop();
+  shutter.classList.remove("covered");shutter.replaceChildren();
+  updateControl();
+}
+function play(){
+  if(playing)return;
+  playing=true;const id=++runId;updateControl();
+  run(id).catch(error=>{console.error("Flyover interrupted",error);if(id===runId)pause()});
+}
+playButton.addEventListener("click",()=>playing?pause():play());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)map.invalidateSize({pan:false})});
+window.addEventListener("resize",()=>map.invalidateSize({pan:false}),{passive:true});
+map.whenReady(()=>{updateControl();if(!reducedMotion.matches)play()});
+reducedMotion.addEventListener("change",event=>{if(event.matches)pause()});
+</script>
+<script src="../site.js?v=1.3"></script>
+</body>
+</html>
