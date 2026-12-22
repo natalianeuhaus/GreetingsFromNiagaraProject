@@ -21,9 +21,7 @@
   #processView #federalProgram[open] > summary { padding-bottom:5px; }
   #processView #federalProgram .process-intro { margin-top:0; margin-bottom:22px; }
   #processView .commercial-subheading { margin:17px 0 8px; padding:8px 2px 6px; border-bottom:1px solid #bdb5a8; font:700 12px/1.3 Arial,Helvetica,sans-serif; letter-spacing:.035em; }
-  #processView .process-card-heading { display:grid; grid-template-columns:30px 1fr; gap:9px; align-items:center; padding:10px 11px; }
-  #processView .process-step.active .process-card-heading { background:#fffdf7; }
-  #processView .commercial-step .process-card-heading { grid-template-columns:1fr; }
+  #processView .commercial-step summary { grid-template-columns:1fr; }
   #processView .commercial-step .process-body { padding:0 12px 12px; }
   #processView .commercial-step .process-body a { text-decoration:underline; text-underline-offset:2px; }
 </style>
@@ -213,56 +211,56 @@
       <div class="process-group-body">
         <p class="process-intro">The regional uranium-processing chain supported the Manhattan Project and the nuclear buildup that followed during the Cold War. The U.S. Army Corps of Engineers investigates and remediates eligible sites through the <a href="https://www.lrd.usace.army.mil/FUSRAP/" target="_blank" rel="noopener noreferrer">Formerly Utilized Sites Remedial Action Program (FUSRAP)</a>. The <a href="https://www.energy.gov/lm/us-army-corps-engineers-fusrap-sites" target="_blank" rel="noopener noreferrer">Department of Energy</a> determines eligibility and manages long-term stewardship after cleanup. Not all former federal-program sites qualify.</p>
 
-    <article class="process-step" data-process-step="1">
-      <div class="process-card-heading"><span class="process-number">1</span><span class="process-name">Uranium Ore from Belgian Congo<span class="process-location">Shinkolobwe region, Democratic Republic of the Congo (DRC)</span></span></div>
+    <details class="process-step" data-process-step="1" open>
+      <summary><span class="process-number">1</span><span class="process-name">Uranium Ore from Belgian Congo<span class="process-location">Shinkolobwe region, Democratic Republic of the Congo (DRC)</span></span></summary>
       <div class="process-body">High-grade uranium ore from the Belgian Congo, now the Democratic Republic of the Congo (DRC), was shipped to the United States for processing. This stage has no local map marker.</div>
-    </article>
+    </details>
 
-    <article class="process-step" data-process-step="2">
-      <div class="process-card-heading"><span class="process-number">2</span><span class="process-name">Linde (Union Carbide)<span class="process-location">Tonawanda, New York</span></span></div>
+    <details class="process-step" data-process-step="2" open>
+      <summary><span class="process-number">2</span><span class="process-name">Linde (Union Carbide)<span class="process-location">Tonawanda, New York</span></span></summary>
       <div class="process-body">Refined uranium ore into uranium tetrafluoride (UF₄), commonly called “green salt.”<br><button class="process-map-button" data-process="linde">SHOW ON MAP</button></div>
-    </article>
+    </details>
 
-    <article class="process-step" data-process-step="3">
-      <div class="process-card-heading"><span class="process-number">3</span><span class="process-name">Electromet (Union Carbide)<span class="process-location">Niagara Falls, New York</span></span></div>
+    <details class="process-step" data-process-step="3" open>
+      <summary><span class="process-number">3</span><span class="process-name">Electromet (Union Carbide)<span class="process-location">Niagara Falls, New York</span></span></summary>
       <div class="process-body">Converted uranium tetrafluoride (UF4), commonly called green salt, into uranium metal and produced radioactive C-2 slag.<br><button class="process-map-button" data-process="electromet">SHOW ON MAP</button></div>
-    </article>
+    </details>
 
-    <article class="process-step" data-process-step="4">
-      <div class="process-card-heading"><span class="process-number">4</span><span class="process-name">Hooker Chemical<span class="process-location">Niagara Falls, New York</span></span></div>
+    <details class="process-step" data-process-step="4" open>
+      <summary><span class="process-number">4</span><span class="process-name">Hooker Chemical<span class="process-location">Niagara Falls, New York</span></span></summary>
       <div class="process-body">Recovered remaining uranium from C-2 slag using hydrochloric acid.<br><button class="process-map-button" data-process="hooker">SHOW ON MAP</button></div>
-    </article>
+    </details>
 
-    <article class="process-step process-waste-step" data-process-step="5">
-      <div class="process-card-heading"><span class="process-number">5</span><span class="process-name">Lake Ontario Ordnance Works / Niagara Falls Storage Site<span class="process-location">Lewiston, New York</span></span></div>
+    <details class="process-step process-waste-step" data-process-step="5" open>
+      <summary><span class="process-number">5</span><span class="process-name">Lake Ontario Ordnance Works / Niagara Falls Storage Site<span class="process-location">Lewiston, New York</span></span></summary>
       <div class="process-body">Storage, handling, burial, and disposal of radioactive residues and contaminated materials generated by Manhattan Project and later Atomic Energy Commission operations. A New York State Assembly investigation conducted in the aftermath of the Love Canal disaster uncovered accounts that workers associated with the LOOW removed radioactive waste from the site and used it as fill elsewhere in the region.<br><br>Radioactive waste from Union Carbide’s Linde and Electromet operations was transported to the LOOW/NFSS. Union Carbide also operated its own <a href="#" data-site-title="Union Carbide Landfill 5600 Niagara Falls Boulevard Niagara Falls,">landfill on Niagara Falls Boulevard</a>. Records uncovered by a private investigator hired to trace radioactive slag found at a Niagara Falls bowling alley further showed that some Union Carbide waste was diverted, dumped locally, or distributed as fill instead of reaching the federal storage site.<br><br>Tons of radioactive waste remain unaccounted for. <a href="https://natalianeuhaus.com/wp-content/uploads/2026/07/Niagara_Unaccounted_Waste_Estimate_UPDATED_2026-07-19.pdf" target="_blank" rel="noopener noreferrer">Click here to read the updated unaccounted-waste estimate.</a><br><br><strong>Official reference / Open source:</strong> <a href="https://youtu.be/s5bQBNp9ffY" target="_blank" rel="noopener noreferrer">Watch archival video</a><br><button class="process-map-button" data-process="loow">SHOW LOOW/NFSS ON MAP</button></div>
-    </article>
+    </details>
 
 
-    <article class="process-step" data-process-step="6">
-      <div class="process-card-heading"><span class="process-number">6</span><span class="process-name">Bliss &amp; Laughlin Steel<span class="process-location">Buffalo, New York</span></span></div>
+    <details class="process-step" data-process-step="6" open>
+      <summary><span class="process-number">6</span><span class="process-name">Bliss &amp; Laughlin Steel<span class="process-location">Buffalo, New York</span></span></summary>
       <div class="process-body">Final stage of the uranium-processing chain, where uranium metal was forged, rolled, machined, and fabricated into uranium rods and other components.<br><button class="process-map-button" data-process="bliss">SHOW ON MAP</button></div>
-    </article>
+    </details>
 
-    <article class="process-step" data-process-step="7">
-      <div class="process-card-heading"><span class="process-number">7</span><span class="process-name">Bethlehem Steel<span class="process-location">Lackawanna, New York</span></span></div>
+    <details class="process-step" data-process-step="7" open>
+      <summary><span class="process-number">7</span><span class="process-name">Bethlehem Steel<span class="process-location">Lackawanna, New York</span></span></summary>
       <div class="process-body">Final stage of the uranium-processing chain, where uranium metal was forged, rolled, machined, and fabricated into uranium rods and other components.<br><button class="process-map-button" data-process="bethlehem">SHOW ON MAP</button></div>
-    </article>
+    </details>
 
-    <article class="process-step" data-process-step="8">
-      <div class="process-card-heading"><span class="process-number">8</span><span class="process-name">Guterl Specialty Steel<span class="process-location">Lockport, New York</span></span></div>
+    <details class="process-step" data-process-step="8" open>
+      <summary><span class="process-number">8</span><span class="process-name">Guterl Specialty Steel<span class="process-location">Lockport, New York</span></span></summary>
       <div class="process-body">Final stage of the uranium-processing chain, where uranium metal was forged, rolled, machined, and fabricated into uranium rods and other components.<br><button class="process-map-button" data-process="guterl">SHOW ON MAP</button></div>
-    </article>
+    </details>
 
-    <article class="process-step" data-process-step="9">
-      <div class="process-card-heading"><span class="process-number">9</span><span class="process-name">Carborundum<span class="process-location">Niagara Falls, New York</span></span></div>
+    <details class="process-step" data-process-step="9" open>
+      <summary><span class="process-number">9</span><span class="process-name">Carborundum<span class="process-location">Niagara Falls, New York</span></span></summary>
       <div class="process-body">Conducted uranium-rod research, later nuclear-fuel fabrication work, and plutonium-related research.<br><button class="process-map-button" data-process="carborundum">SHOW ON MAP</button></div>
-    </article>
+    </details>
 
-    <article class="process-step" data-process-step="10">
-      <div class="process-card-heading"><span class="process-number">10</span><span class="process-name">Bell Aerospace<span class="process-location">Wheatfield / Niagara Falls, New York</span></span></div>
+    <details class="process-step" data-process-step="10" open>
+      <summary><span class="process-number">10</span><span class="process-name">Bell Aerospace<span class="process-location">Wheatfield / Niagara Falls, New York</span></span></summary>
       <div class="process-body">Conducted nuclear-weapons research and developed the RASCAL nuclear-armed standoff missile.<br><button class="process-map-button" data-process="bell">SHOW ON MAP</button></div>
-    </article>
+    </details>
 
       </div>
     </details>
@@ -272,55 +270,55 @@
       <div class="process-group-body">
         <p class="process-intro">Commercial industries generated radioactive waste before, during, and after the Manhattan Project. Some of this waste was reused as fill; the same factory may have participated in both histories. No single program covers its cleanup. The U.S. EPA conducts or oversees eligible <a href="https://www.epa.gov/ny/niagara-county-radiation-removal-sites" target="_blank" rel="noopener noreferrer">Superfund removals</a>, including properties referred by New York State. The New York State Department of Environmental Conservation also oversees <a href="https://dec.ny.gov/environmental-protection/site-cleanup/brownfield-and-state-superfund-programs" target="_blank" rel="noopener noreferrer">state Superfund and brownfield cleanups</a>. Legally responsible parties may be required to perform or fund remediation.</p>
         <h3 class="commercial-subheading">Industrial Operations</h3>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Oldbury Electrochemical / Hooker Chemical<span class="process-location">Buffalo Avenue, Niagara Falls, New York</span></span></div>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Oldbury Electrochemical / Hooker Chemical<span class="process-location">Buffalo Avenue, Niagara Falls, New York</span></span></summary>
           <div class="process-body">Commercial elemental-phosphorus production began in Niagara Falls in 1897. The industry generated phosphate slag containing naturally occurring radioactive elements, and some of that slag was distributed as construction fill. Hooker acquired Oldbury in 1956. The marker represents the later Hooker complex, not the precise location of Oldbury's historical furnaces.<br><a href="https://extapps.dec.ny.gov/data/DecDocs/932019/Report.HW.932019.1998-11-16.CMS.pdf" target="_blank" rel="noopener noreferrer">Industrial site history ↗</a><br><button type="button" class="process-map-button" data-site-title="Hooker Iroquois St.">SHOW RELATED HOOKER COMPLEX ON MAP</button></div>
-        </article>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Electromet / Union Carbide — commercial operations<span class="process-location">Niagara Falls, New York</span></span></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Electromet / Union Carbide — commercial operations<span class="process-location">Niagara Falls, New York</span></span></summary>
           <div class="process-body">After its federal contracts ended, Electromet processed uranium and thorium commercially under a state radioactive-materials license. DOE records document approximately 505 tons of radioactive slag produced between August 1965 and April 1972. The slag was buried in drums on company property.<br><a href="https://lmpublicsearch.lm.doe.gov/LMSites/6222-NY.04-3.pdf#page=5" target="_blank" rel="noopener noreferrer">DOE site history ↗</a><br><button type="button" class="process-map-button" data-site-title="Union Carbide Metals Division / Former Electromet">SHOW ON MAP</button></div>
-        </article>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Titanium Alloys Manufacturing / TAM Ceramics<span class="process-location">Niagara Falls, New York</span></span></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Titanium Alloys Manufacturing / TAM Ceramics<span class="process-location">Niagara Falls, New York</span></span></summary>
           <div class="process-body">Commercial mineral-sand processing generated residues enriched in naturally occurring uranium and thorium. The 2026 federal complaint alleges that residues from TAM’s commercial operations between 1938 and 1951 were used as fill at Upper Mountain Road. TAM also conducted separate federal nuclear-related work during the 1950s.<br><button type="button" class="process-map-button" data-site-title="TAM Ceramics / Former NL Industries (National Lead)">SHOW ON MAP</button></div>
-        </article>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Republic Steel / Riverbend<span class="process-location">South Buffalo, New York</span></span></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Republic Steel / Riverbend<span class="process-location">South Buffalo, New York</span></span></summary>
           <div class="process-body">The former Republic Steel property, now the Riverbend manufacturing site, contained radioactive slag identified during redevelopment in 2015. State records identify former iron and steel production as the likely source of the slag containing radium-226.<br><a href="https://extapps.dec.ny.gov/data/DecDocs/V00619/Work%20Plan.VCP.V00619.2025-06-25.Fiber_Optic_Berm.pdf" target="_blank" rel="noopener noreferrer">NYSDEC radiological work records ↗</a><br><button type="button" class="process-map-button" data-site-title="Republic Steel / Riverbend — Area I">SHOW ON MAP</button></div>
-        </article>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Pittsburgh Metallurgical / Globe Metallurgical<span class="process-location">Highland Avenue, Niagara Falls, New York</span></span></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Pittsburgh Metallurgical / Globe Metallurgical<span class="process-location">Highland Avenue, Niagara Falls, New York</span></span></summary>
           <div class="process-body">Ferroalloy manufacturing generated industrial residues. Later rail-improvement radiological surveys documented elevated areas at the Globe property; the surveys do not establish that Globe generated every radioactive material found there.<br><button type="button" class="process-map-button" data-site-title="Globe Metallurgical — Highland Avenue">SHOW ON MAP</button></div>
-        </article>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Vanadium Corporation of America<span class="process-location">Witmer Road, Niagara Falls, New York</span></span></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Vanadium Corporation of America<span class="process-location">Witmer Road, Niagara Falls, New York</span></span></summary>
           <div class="process-body">Vanadium operated the Witmer Road ferroalloy plant from 1920 to 1964. Historical records identify substantial slag and industrial refuse disposal. The radioactive fraction of that material has not been established.<br><button type="button" class="process-map-button" data-site-title="Vanadium Corporation of America — Witmer Road Plant">SHOW ON MAP</button></div>
-        </article>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Tonawanda Coke<span class="process-location">River Road, Tonawanda, New York</span></span></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Tonawanda Coke<span class="process-location">River Road, Tonawanda, New York</span></span></summary>
           <div class="process-body">State cleanup records document radiological investigations at the former coke-manufacturing property. The presence of TENORM at a former industrial site does not by itself establish which operation produced the radioactive material.<br><button type="button" class="process-map-button" data-site-title="Tonawanda Coke Corporation — former plant">SHOW ON MAP</button></div>
-        </article>
+        </details>
         <h3 class="commercial-subheading">Disposal and Reuse Sites</h3>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Union Carbide landfill<span class="process-location">Niagara Falls Boulevard, Niagara Falls, New York</span></span></div>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Union Carbide landfill<span class="process-location">Niagara Falls Boulevard, Niagara Falls, New York</span></span></summary>
           <div class="process-body">Private-investigator reports from 1979 describe industrial waste being hauled to Union Carbide’s dump and untreated slag being sold or given away as fill. These accounts illuminate the distribution network, but do not establish that every load was radioactive or identify the source of each deposit.<br><button type="button" class="process-map-button" data-site-title="Union Carbide Landfill 5600 Niagara Falls Boulevard Niagara Falls,">SHOW ON MAP</button></div>
-        </article>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Sabre Park / Fashion Outlets of Niagara Falls<span class="process-location">Factory Outlet Boulevard, Town of Niagara, New York</span></span></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Sabre Park / Fashion Outlets of Niagara Falls<span class="process-location">Factory Outlet Boulevard, Town of Niagara, New York</span></span></summary>
           <div class="process-body">During mall expansion in 2014, a truck carrying excavated material triggered a radiation alarm approximately five times background. Follow-up screening found elevated readings and slag in the excavation. The source of this specific fill was not established by the initial investigation.<br><a href="https://extapps.dec.ny.gov/data/DecDocs/C932162/Report.BCP.C932162.2014-11-15.FinalFER-AppendicesA-F.pdf#page=143" target="_blank" rel="noopener noreferrer">2014 radiological work plan ↗</a><br><button type="button" class="process-map-button" data-site-title="Union Carbide Mall Landfill Dump - Sabre Park">SHOW ON MAP</button></div>
-        </article>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Hooker / 102nd Street landfill<span class="process-location">102nd Street, Niagara Falls, New York</span></span></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Hooker / 102nd Street landfill<span class="process-location">102nd Street, Niagara Falls, New York</span></span></summary>
           <div class="process-body">Historical records identify former Oldbury parcels and phosphorus-bearing chemical wastes at the landfill. This makes it relevant to the industrial disposal history, but the available records do not establish that radioactive slag was deposited there. Mapped as a historical research lead, not a confirmed radiological hotspot.<br><a href="https://extapps.dec.ny.gov/data/DecDocs/932081/Report.HW.932081.1988-05-01.PhaseIGriffonPark.pdf#page=140" target="_blank" rel="noopener noreferrer">Historical disposal records ↗</a><br><button type="button" class="process-map-button" data-site-title="Hooker / 102nd Street landfill">SHOW ON MAP</button></div>
-        </article>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Former Power City Warehouse / Tract I<span class="process-location">Highland Avenue, Niagara Falls, New York</span></span></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Former Power City Warehouse / Tract I<span class="process-location">Highland Avenue, Niagara Falls, New York</span></span></summary>
           <div class="process-body">The former battery manufacturing site was a recipient of industrial fill. Later demolition and investigations identified two areas of suspected radioactive metallurgical slag beneath warehouse floors; the findings do not establish that the battery factory produced the slag.<br><button type="button" class="process-map-button" data-site-title="Tract I Highland Avenue / Former Power City Warehouse">SHOW ON MAP</button></div>
-        </article>
-        <article class="process-step commercial-step">
-          <div class="process-card-heading"><span class="process-name">Former Power City Warehouse / Tract II<span class="process-location">Highland and Beech avenues, Niagara Falls, New York</span></span></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Former Power City Warehouse / Tract II<span class="process-location">Highland and Beech avenues, Niagara Falls, New York</span></span></summary>
           <div class="process-body">A 2012 radiological investigation confirmed TENORM slag associated with former regional elemental-phosphorus production in areas of the property, including former parking areas and underneath a warehouse floor. The 2018 final engineering report documents excavation and shipment of identified radioactive slag out of state.<br><a href="https://extapps.dec.ny.gov/data/DecDocs/932136/Report.HW.932136.2018-03-14.Final_FER-Text_Tables_%26_Figures.pdf#page=20" target="_blank" rel="noopener noreferrer">2018 final engineering report ↗</a><br><button type="button" class="process-map-button" data-site-title="Tract II Highland Avenue / Former Power City Warehouse">SHOW ON MAP</button></div>
-        </article>
+        </details>
       </div>
     </details>
   </div>
@@ -1178,7 +1176,7 @@ function focusProcessSite(key){
 }
 
 // Keep each group's records collapsed by default, and reset them on parent toggles.
-// Factory and disposal cards are always expanded inside their parent group.
+// Factory and disposal cards start expanded and can be toggled independently.
 
 document.getElementById("processView").addEventListener("click",event=>{
   const button=event.target.closest("[data-process]");
