@@ -96,7 +96,7 @@ body{color:#f0ece2;font-family:Arial,Helvetica,sans-serif}
 <header class="site-header map-site-header">
   <a class="site-wordmark" href="../index.html">GREETINGS FROM NIAGARA</a>
 </header>
-<div id="map" role="img" aria-label="Unlabeled aerial imagery of the Niagara and Erie industrial landscape"></div>
+<div id="map" role="region" aria-label="Interactive aerial imagery of the Niagara and Erie industrial landscape"></div>
 <section class="panel is-collapsed" id="informationPanel" aria-label="Research information">
   <button id="informationPanelToggle" class="panel-toggle" type="button" aria-label="Open information panel" aria-expanded="false" aria-controls="flyoverPanelContent"><span class="panel-toggle-icon" aria-hidden="true"></span></button>
   <div id="flyoverPanelContent" inert>
@@ -624,8 +624,8 @@ const scenes=[
   }
 ];
 const map=L.map("map",{
-  zoomControl:false,scrollWheelZoom:false,dragging:false,touchZoom:false,boxZoom:false,
-  doubleClickZoom:false,keyboard:false,zoomAnimation:false,maxZoom:18
+  zoomControl:false,scrollWheelZoom:false,dragging:true,touchZoom:true,boxZoom:false,
+  doubleClickZoom:true,keyboard:false,zoomAnimation:false,maxZoom:18
 }).setView(scenes[0].center,scenes[0].zoom,{animate:false});
 const imagery=L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{
   maxNativeZoom:18,maxZoom:18,keepBuffer:4,updateWhenIdle:false,attribution:"Esri World Imagery"
@@ -640,6 +640,10 @@ const clampZoom=zoom=>Math.min(18,Math.max(8,zoom));
 function updateZoomControls(){zoomInButton.disabled=map.getZoom()>=18;zoomOutButton.disabled=map.getZoom()<=8;}
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let playing=false,runId=0,sceneIndex=0,panIndex=0,phase="opening";
+// Manual exploration interrupts the current flight and resumes it after inactivity.
+const manualIdleMs=10000;
+let manualActive=false,manualResumeTimer=null;
+const activePointers=new Set();
 const isActive=id=>playing&&id===runId;
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function waitForTiles(id,timeout=8000){
@@ -727,27 +731,57 @@ async function run(id){
   }
 }
 function pause(){
+  clearTimeout(manualResumeTimer);manualResumeTimer=null;manualActive=false;
   playing=false;++runId;
   map.stop();
   shutter.classList.remove("covered");shutter.replaceChildren();
 }
 function play(){
-  if(playing||reducedMotion.matches)return;
+  if(playing||manualActive||reducedMotion.matches)return;
   playing=true;const id=++runId;
   run(id).catch(error=>{console.error("Flyover interrupted",error);if(id===runId)pause()});
 }
+function beginManual(){
+  if(!manualActive){pause();manualActive=true;}
+  clearTimeout(manualResumeTimer);manualResumeTimer=null;
+}
+function resumeAfterIdle(){
+  if(!manualActive||activePointers.size)return;
+  clearTimeout(manualResumeTimer);
+  manualResumeTimer=setTimeout(()=>{
+    manualResumeTimer=null;manualActive=false;play();
+  },manualIdleMs);
+}
+const mapSurface=map.getContainer();
+mapSurface.addEventListener("pointerdown",event=>{
+  if(event.button!==0||event.target.closest(".leaflet-control"))return;
+  activePointers.add(event.pointerId);
+  beginManual();
+},true);
+function releasePointer(event){
+  if(!activePointers.delete(event.pointerId))return;
+  resumeAfterIdle();
+}
+window.addEventListener("pointerup",releasePointer,true);
+window.addEventListener("pointercancel",releasePointer,true);
+window.addEventListener("blur",()=>{activePointers.clear();resumeAfterIdle();});
+map.on("dragstart",beginManual);
+map.on("dragend",resumeAfterIdle);
 function changeZoom(delta){
   const next=clampZoom(map.getZoom()+delta);
   if(next===map.getZoom())return;
-  pause();
-  zoomOffset=next-baseZoom;
+  beginManual();
   map.setZoom(next,{animate:false});
+  zoomOffset=next-baseZoom;
   updateZoomControls();
-  play();
+  resumeAfterIdle();
 }
 zoomInButton.addEventListener("click",()=>changeZoom(1));
 zoomOutButton.addEventListener("click",()=>changeZoom(-1));
-map.on("zoomend",updateZoomControls);
+map.on("zoomend",()=>{
+  updateZoomControls();
+  if(manualActive){zoomOffset=map.getZoom()-baseZoom;resumeAfterIdle();}
+});
 const informationPanel=document.getElementById("informationPanel");
 const informationPanelToggle=document.getElementById("informationPanelToggle");
 const flyoverPanelContent=document.getElementById("flyoverPanelContent");
