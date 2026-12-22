@@ -1806,6 +1806,14 @@ html{
 }
 
 
+@font-face{
+  font-family:"IBM Plex Mono";
+  src:url("IBMPlexMono-Light.ttf") format("truetype");
+  font-style:normal;
+  font-weight:300;
+  font-display:swap;
+}
+
 /* v1.6 — stationary project masthead, matching The Price of Gold. */
 .site-page .site-header{
   justify-content:flex-start;
@@ -1814,7 +1822,7 @@ html{
 .site-wordmark,
 .site-wordmark:hover,
 .site-wordmark:focus-visible{
-  font:700 12px/1 monospace!important;
+  font:700 14px/1 monospace!important;
   letter-spacing:.12em!important;
   animation:none!important;
   transition:none!important;
@@ -1829,7 +1837,7 @@ html{
   right:env(safe-area-inset-right,0px);
   height:64px;
   justify-content:center;
-  font:700 12px/1 monospace;
+  font:300 12px/1 "IBM Plex Mono",monospace;
   letter-spacing:.12em;
 }
 .global-menu-button:hover,
@@ -1841,11 +1849,11 @@ html{
   box-shadow:-12px 0 32px rgba(0,0,0,.34);
 }
 .global-menu-kicker{
-  font-family:monospace;
-  font-weight:400;
+  font-family:"IBM Plex Mono",monospace;
+  font-weight:300;
 }
 .global-menu-nav a{
-  font:300 clamp(16px,2vw,21px)/1.35 monospace;
+  font:300 clamp(16px,2vw,21px)/1.35 "IBM Plex Mono",monospace;
   color:#e0e0e0!important;
 }
 .global-menu-social-title,
@@ -1860,7 +1868,7 @@ html{
   .site-wordmark,
   .site-wordmark:hover,
   .site-wordmark:focus-visible{
-    font-size:11px!important;
+    font-size:clamp(11px,3.75vw,12px)!important;
   }
   .global-menu-button{
     height:54px;

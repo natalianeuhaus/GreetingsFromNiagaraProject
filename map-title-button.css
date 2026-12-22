@@ -22,7 +22,7 @@ html body:not(.site-page) .map-site-header{
 
 html body:not(.site-page) .map-site-header .site-wordmark{
   color:#fff!important;
-  font:700 12px/1 monospace!important;
+  font:700 14px/1 monospace!important;
   letter-spacing:.12em!important;
   text-decoration:none!important;
   white-space:nowrap!important;
@@ -54,7 +54,7 @@ html body:not(.site-page) .global-menu-button--map{
   transform:none!important;
   background:rgba(5,5,5,.94)!important;
   color:#fff!important;
-  font:700 12px/1 monospace!important;
+  font:300 12px/1 "IBM Plex Mono",monospace!important;
   letter-spacing:.12em!important;
   box-shadow:none!important;
 }
@@ -125,7 +125,7 @@ html body:not(.site-page) #map .radiation-guide-button{
   }
 
   html body:not(.site-page) .map-site-header .site-wordmark{
-    font-size:11px!important;
+    font-size:clamp(11px,3.75vw,12px)!important;
   }
 
   html body:not(.site-page) .global-menu-button--map{
