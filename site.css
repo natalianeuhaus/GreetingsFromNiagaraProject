@@ -1842,9 +1842,11 @@ html{
 }
 .global-menu-kicker{
   font-family:monospace;
+  font-weight:400;
 }
 .global-menu-nav a{
-  font:400 clamp(18px,2.4vw,26px)/1.25 monospace;
+  font:300 clamp(16px,2vw,21px)/1.35 monospace;
+  color:#e0e0e0!important;
 }
 .global-menu-social-title,
 .global-menu-social-links a,
