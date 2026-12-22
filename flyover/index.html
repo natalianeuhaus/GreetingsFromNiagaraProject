@@ -250,15 +250,34 @@ body{color:#f0ece2;font-family:Arial,Helvetica,sans-serif}
 const scenes=[
   {
     "group": "Opening",
-    "name": "Niagara Falls",
+    "name": "Niagara Falls — Horseshoe, Bridal Veil and American Falls",
     "center": [
-      43.0801,
-      -79.0748
+      43.077305,
+      -79.07562
     ],
-    "zoom": 15,
+    "zoom": 17,
     "transferZoom": 13,
     "transferDuration": 20,
-    "pan": []
+    "pan": [
+      [
+        43.0782,
+        -79.074
+      ],
+      [
+        43.08347,
+        -79.07078
+      ],
+      [
+        43.08459,
+        -79.06953
+      ]
+    ],
+    "panDurations": [
+      12,
+      19,
+      10
+    ],
+    "panHold": 2300
   },
   {
     "group": "Federal nuclear program",
@@ -722,7 +741,8 @@ async function run(id){
       phase="local";
     }else if(phase==="local"){
       if(panIndex<scene.pan.length){
-        if(!await glide(scene.pan[panIndex],16,id))return;
+        if(!await glide(scene.pan[panIndex],scene.panDurations?.[panIndex]??16,id))return;
+        if(scene.panHold){await delay(scene.panHold);if(!isActive(id))return;}
         panIndex++;
       }else phase="pullback";
     }else if(phase==="pullback"){
