@@ -1052,9 +1052,6 @@ function showProcessNumberBadges(){
       const step=document.querySelector(`[data-process-step="${config.number}"]`);
       if(step){
         step.classList.add("active");
-        const group=step.closest(".process-group");
-        if(group)group.open=true;
-        step.open=true;
       }
 
       // Direct clicks on the numbered badge preserve the current zoom.
@@ -1171,9 +1168,6 @@ function focusProcessSite(key){
   const step=document.querySelector(`[data-process-step="${config.number}"]`);
   if(step){
     step.classList.add("active");
-    const group=step.closest(".process-group");
-    if(group)group.open=true;
-    step.open=true;
   }
 
   // Match the close-up behavior used by the 1985 “Highlight on map” action.
@@ -1181,12 +1175,18 @@ function focusProcessSite(key){
   window.setTimeout(()=>positionProcessPopup(marker,config),520);
 }
 
-// Closing the industrial parent also resets every nested factory and disposal record.
-const industrialWasteSection=document.getElementById("commercialIndustry");
-industrialWasteSection.addEventListener("toggle",()=>{
-  if(!industrialWasteSection.open){
-    industrialWasteSection.querySelectorAll("details.commercial-step[open]").forEach(step=>{step.open=false;});
-  }
+// Keep each group's records collapsed by default, and reset them on parent toggles.
+document.querySelectorAll("#processView .process-group").forEach(group=>{
+  const collapseRecords=()=>{
+    group.querySelectorAll("details.process-step[open]").forEach(step=>{step.open=false;});
+  };
+  collapseRecords();
+  // Reset synchronously on the parent summary, including keyboard activation.
+  group.querySelector(":scope > summary").addEventListener("click",collapseRecords);
+  // Also handle a parent being closed programmatically.
+  group.addEventListener("toggle",()=>{
+    if(!group.open)collapseRecords();
+  });
 });
 
 document.getElementById("processView").addEventListener("click",event=>{
