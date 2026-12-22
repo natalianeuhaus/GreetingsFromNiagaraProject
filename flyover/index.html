@@ -6,6 +6,7 @@
 <title>Flyover | Greetings from Niagara</title>
 <meta name="description" content="A continuous aerial journey through the landscape of Niagara and Erie counties.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../style.css?v=1.217">
 <link rel="stylesheet" href="../site.css?v=1.8">
 <link rel="stylesheet" href="../map-title-button.css?v=2.3">
 <style>
@@ -15,9 +16,39 @@ body{color:#f0ece2;font-family:Arial,Helvetica,sans-serif}
 .flyover-shutter{position:absolute;inset:0;z-index:800;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.65s ease-in-out}
 .flyover-shutter.covered{opacity:1;transition:none}
 .flyover-shutter img{position:absolute;display:block;max-width:none!important;max-height:none!important;pointer-events:none;user-select:none}
-.flyover-play{position:fixed;z-index:1100;bottom:calc(32px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff55;background:#080808cc;color:#f0ece2;cursor:pointer;font:18px/1 Arial,sans-serif;transition:background .2s}
-.flyover-play:hover,.flyover-play:focus-visible{background:#070707;outline:1px solid #f0ece2}
-.flyover-play svg{width:18px;height:18px;fill:currentColor}
+#flyoverZoom{position:fixed;z-index:1250;bottom:calc(32px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;border:1px solid #c9c1b3;background:#f1ede3;box-shadow:0 4px 14px #0005}
+#flyoverZoom button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:0;background:#f1ede3;color:#181818;cursor:pointer;font:300 25px/1 Arial,sans-serif}
+#flyoverZoom button+button{border-top:1px solid #c9c1b3}
+#flyoverZoom button:hover,#flyoverZoom button:focus-visible{background:#fffdf7;outline:1px solid #181818;outline-offset:-3px}
+#flyoverZoom button:disabled{opacity:.4;cursor:default}
+#informationPanel{position:fixed!important;z-index:1200!important;top:calc(var(--map-site-header-height) + 16px)!important;bottom:16px!important;left:16px!important;width:min(360px,calc(100vw - 68px))!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;color:var(--ink);--panel-left-offset:16px}
+#informationPanel.is-collapsed{transform:translateX(calc(-100% - 16px))!important}
+#informationPanel .panel-toggle{top:-1px;right:-40px;left:auto;bottom:auto}
+#flyoverPanelContent{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+#informationPanel.is-collapsed #flyoverPanelContent{visibility:hidden}
+#informationPanel .header{flex:none;padding:18px 19px 12px}
+#informationPanel .tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+#informationPanel .tabs .tab{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-width:0;padding:10px 3px;color:#262420;font-size:10px}
+#informationPanel .view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#informationPanel a{color:inherit}
+@media(max-width:700px){#informationPanel{left:0!important;top:calc(var(--map-site-header-height) + 8px)!important;bottom:8px!important;width:min(360px,calc(100vw - 54px))!important;--panel-left-offset:0px}#informationPanel.is-collapsed{transform:translateX(-100%)!important}#informationPanel .header{padding:14px 14px 10px}#informationPanel .header h1{font-size:23px}#informationPanel .header p{font-size:11px}#informationPanel .view{padding:12px 14px 20px}#flyoverZoom{right:10px;bottom:calc(26px + env(safe-area-inset-bottom,0px))}}
+
+  #processView .process-group { margin:0 0 10px; border:1px solid #d6cfc2; background:rgba(255,255,255,.46); }
+  #processView .process-group > summary { display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; padding:13px 12px; list-style:none; font:700 16px/1.3 Georgia,serif; }
+  #processView .process-group > summary::-webkit-details-marker { display:none; }
+  #processView .process-group > summary::after { content:"+"; font:400 20px/1 Arial,sans-serif; flex:none; }
+  #processView .process-group[open] > summary::after { content:"−"; }
+  #processView .process-group > summary:focus-visible { outline:2px solid #181818; outline-offset:-3px; }
+  #processView .process-group-body { padding:0 10px 4px; }
+  #processView #federalProgram[open] > summary { padding-bottom:5px; }
+  #processView #federalProgram .process-intro { margin-top:0; margin-bottom:22px; }
+  #processView .commercial-subheading { margin:17px 0 8px; padding:8px 2px 6px; border-bottom:1px solid #bdb5a8; font:700 12px/1.3 Arial,Helvetica,sans-serif; letter-spacing:.035em; }
+  #processView .commercial-step summary { grid-template-columns:1fr; }
+  #processView .commercial-step .process-body { padding:0 12px 12px; }
+  #processView .commercial-step .process-body a { text-decoration:underline; text-underline-offset:2px; }
+  #processView .process-waste-route { display:block; margin-top:6px; color:inherit; }
+  #processView .process-waste-route a { text-decoration:underline; text-underline-offset:2px; }
+
 .leaflet-container .leaflet-control-attribution{font-size:10px}
 @media(prefers-reduced-motion:reduce){.flyover-shutter{transition:none}}
 </style>
@@ -36,7 +67,6 @@ body{color:#f0ece2;font-family:Arial,Helvetica,sans-serif}
     <p class="global-menu-kicker">GREETINGS FROM NIAGARA</p>
     <nav class="global-menu-nav" aria-label="Main navigation">
       <a href="../index.html">Interactive Map</a>
-      <a class="active" href="./" aria-current="page">Flyover</a>
       <a href="../about.html">About</a>
       <a href="../history.html">History</a>
       <a href="../voices.html">Voices from Niagara</a>
@@ -45,6 +75,7 @@ body{color:#f0ece2;font-family:Arial,Helvetica,sans-serif}
       <a href="../necra.html">Survey Updates &amp; Resources</a>
       <a href="../reca-eeoicpa.html">RECA &amp; EEOICPA</a>
       <a href="../exhibitions.html">Exhibitions</a>
+      <a class="active" href="./" aria-current="page">Flyover</a>
       <a href="../contact.html">Contact</a>
     </nav>
 
@@ -66,7 +97,146 @@ body{color:#f0ece2;font-family:Arial,Helvetica,sans-serif}
   <a class="site-wordmark" href="../index.html">GREETINGS FROM NIAGARA</a>
 </header>
 <div id="map" role="img" aria-label="Unlabeled aerial imagery of the Niagara and Erie industrial landscape"></div>
-<button type="button" class="flyover-play" id="flyoverPlay" aria-label="Pause flyover" title="Pause flyover"></button>
+<section class="panel is-collapsed" id="informationPanel" aria-label="Research information">
+  <button id="informationPanelToggle" class="panel-toggle" type="button" aria-label="Open information panel" aria-expanded="false" aria-controls="flyoverPanelContent"><span class="panel-toggle-icon" aria-hidden="true"></span></button>
+  <div id="flyoverPanelContent" inert>
+    <header class="header">
+    <h1>Niagara + Erie Hotspots Map &amp; Industrial History</h1>
+    <p>Interactive research map documenting the factories and industrial network that supported the Manhattan Project and Cold War nuclear programs, along with waste sites and other sources of radiological contamination across Niagara Falls and the surrounding region. Read more at <a href="https://natalianeuhaus.com/niagarafalls/" target="_blank" rel="noopener noreferrer">Greetings from Niagara</a>.</p>
+  </header>
+    <nav class="tabs" aria-label="Map research sections">
+      <button class="active tab" type="button" aria-current="page">Process</button>
+      <a class="tab" href="../index.html?view=surveyView">1985 survey</a>
+      <a class="tab" href="../index.html?view=mapView">Legend</a>
+      <a class="tab" href="../index.html?view=archiveView">Archive</a>
+    </nav>
+    <div id="processView" class="active view">
+    <details class="process-group" id="federalProgram" open>
+      <summary>Federal Program: Radioactive Waste</summary>
+      <div class="process-group-body">
+        <p class="process-intro">The regional uranium-processing chain supported the Manhattan Project and the nuclear buildup that followed during the Cold War. The U.S. Army Corps of Engineers investigates and remediates eligible sites through the <a href="https://www.lrd.usace.army.mil/FUSRAP/" target="_blank" rel="noopener noreferrer">Formerly Utilized Sites Remedial Action Program (FUSRAP)</a>. The <a href="https://www.energy.gov/lm/us-army-corps-engineers-fusrap-sites" target="_blank" rel="noopener noreferrer">Department of Energy</a> determines eligibility and manages long-term stewardship after cleanup. Not all former federal-program sites qualify.</p>
+
+    <details class="process-step" data-process-step="1" open>
+      <summary><span class="process-number">1</span><span class="process-name">Uranium Ore from Belgian Congo<span class="process-location">Shinkolobwe region, Democratic Republic of the Congo (DRC)</span></span></summary>
+      <div class="process-body">High-grade uranium ore from the Belgian Congo, now the Democratic Republic of the Congo (DRC), was shipped to the United States for processing. This stage has no local map marker.</div>
+    </details>
+
+    <details class="process-step" data-process-step="2" open>
+      <summary><span class="process-number">2</span><span class="process-name">Linde (Union Carbide)<span class="process-location">Tonawanda, New York</span></span></summary>
+      <div class="process-body">Refined uranium ore into uranium tetrafluoride (UF₄), commonly called “green salt.”<span class="process-waste-route"><strong>Waste:</strong> Liquids → wells, sewers, Two Mile Creek. Solids → <a href="https://lmpublicsearch.lm.doe.gov/lmsites/8643-ny.08-11.pdf#page=19" target="_blank" rel="noopener noreferrer">LOOW, Ashland 1 and Middlesex, NJ</a>. Ashland 1 residues later moved → <a href="https://www.energy.gov/lm/tonawanda-north-new-york-site-unit-2" target="_blank" rel="noopener noreferrer">Ashland 2 and Seaway</a>. Related contamination → Tonawanda Landfill.</span><br><button class="process-map-button" data-process="linde">SHOW ON MAP</button></div>
+    </details>
+
+    <details class="process-step" data-process-step="3" open>
+      <summary><span class="process-number">3</span><span class="process-name">Electromet (Union Carbide)<span class="process-location">Niagara Falls, New York</span></span></summary>
+      <div class="process-body">Converted uranium tetrafluoride (UF₄) into uranium metal.<span class="process-waste-route"><strong>Waste:</strong> C-2 slag → Hooker. Uranium wastes/debris → <a href="https://lmpublicsearch.lm.doe.gov/LMSites/6222-NY.04-3.pdf" target="_blank" rel="noopener noreferrer">LOOW and later Oak Ridge</a>. Some rubble → possibly <a href="#" data-site-title="Union Carbide Landfill 5600 Niagara Falls Boulevard Niagara Falls,">Union Carbide landfill</a>.</span><br><button class="process-map-button" data-process="electromet">SHOW ON MAP</button></div>
+    </details>
+
+    <details class="process-step" data-process-step="4" open>
+      <summary><span class="process-number">4</span><span class="process-name">Hooker Chemical<span class="process-location">Niagara Falls, New York</span></span></summary>
+      <div class="process-body">Recovered remaining uranium from C-2 slag using hydrochloric acid.<span class="process-waste-route"><strong>Waste:</strong> <a href="https://www.cdc.gov/niosh/ocas/pdfs/sec/hooker/hookerer-141-r0.pdf#page=13" target="_blank" rel="noopener noreferrer">Liquid filtrate → sewers.</a> Uranium-rich solids → rebarreled; final destination not verified.</span><br><button class="process-map-button" data-process="hooker">SHOW ON MAP</button></div>
+    </details>
+
+    <details class="process-step process-waste-step" data-process-step="5" open>
+      <summary><span class="process-number">5</span><span class="process-name">Lake Ontario Ordnance Works / Niagara Falls Storage Site<span class="process-location">Lewiston, New York</span></span></summary>
+      <div class="process-body">Storage, handling, burial, and disposal of radioactive residues and contaminated materials generated by Manhattan Project and later Atomic Energy Commission operations. A New York State Assembly investigation conducted in the aftermath of the Love Canal disaster uncovered accounts that workers associated with the LOOW removed radioactive waste from the site and used it as fill elsewhere in the region.<br><br><span class="process-waste-route"><strong>Waste:</strong> Linde and Electromet residues → stored or disposed onsite. Some Electromet residues later transferred to Oak Ridge.</span><br><br><strong>Official reference / Open source:</strong> <a href="https://youtu.be/s5bQBNp9ffY" target="_blank" rel="noopener noreferrer">Watch archival video</a><br><button class="process-map-button" data-process="loow">SHOW LOOW/NFSS ON MAP</button></div>
+    </details>
+
+
+    <details class="process-step" data-process-step="6" open>
+      <summary><span class="process-number">6</span><span class="process-name">Bliss &amp; Laughlin Steel<span class="process-location">Buffalo, New York</span></span></summary>
+      <div class="process-body">Rolled, straightened and machined uranium rods and slugs.<span class="process-waste-route"><strong>Waste:</strong> Uranium-bearing machining residues → onsite contamination; off-site destination not verified.</span><br><button class="process-map-button" data-process="bliss">SHOW ON MAP</button></div>
+    </details>
+
+    <details class="process-step" data-process-step="7" open>
+      <summary><span class="process-number">7</span><span class="process-name">Bethlehem Steel<span class="process-location">Lackawanna, New York</span></span></summary>
+      <div class="process-body">Rolled uranium billets into rods for reactor fuel.<span class="process-waste-route"><strong>Waste:</strong> Off-site disposal destination not verified.</span><br><button class="process-map-button" data-process="bethlehem">SHOW ON MAP</button></div>
+    </details>
+
+    <details class="process-step" data-process-step="8" open>
+      <summary><span class="process-number">8</span><span class="process-name">Guterl Specialty Steel<span class="process-location">Lockport, New York</span></span></summary>
+      <div class="process-body">Rolled and processed uranium and thorium.<span class="process-waste-route"><strong>Waste:</strong> Uranium-bearing residues → onsite contamination; off-site disposal not fully traced.</span><br><button class="process-map-button" data-process="guterl">SHOW ON MAP</button></div>
+    </details>
+
+    <details class="process-step" data-process-step="9" open>
+      <summary><span class="process-number">9</span><span class="process-name">Carborundum<span class="process-location">Niagara Falls, New York</span></span></summary>
+      <div class="process-body">Conducted uranium-rod research, later nuclear-fuel fabrication work, and plutonium-related research.<span class="process-waste-route"><strong>Waste:</strong> Radioactive waste disposal route not fully traced.</span><br><button class="process-map-button" data-process="carborundum">SHOW ON MAP</button></div>
+    </details>
+
+    <details class="process-step" data-process-step="10" open>
+      <summary><span class="process-number">10</span><span class="process-name">Bell Aerospace<span class="process-location">Wheatfield / Niagara Falls, New York</span></span></summary>
+      <div class="process-body">Conducted nuclear-weapons research and developed the RASCAL nuclear-armed standoff missile.<span class="process-waste-route"><strong>Waste:</strong> Radioactive waste disposal route not established.</span><br><button class="process-map-button" data-process="bell">SHOW ON MAP</button></div>
+    </details>
+
+      </div>
+    </details>
+
+    <details class="process-group" id="commercialIndustry">
+      <summary>Industrial Radioactive Waste</summary>
+      <div class="process-group-body">
+        <p class="process-intro">Commercial industries generated radioactive waste before, during, and after the Manhattan Project. Some of this waste was reused as fill; the same factory may have participated in both histories. No single program covers its cleanup. The U.S. EPA conducts or oversees eligible <a href="https://www.epa.gov/ny/niagara-county-radiation-removal-sites" target="_blank" rel="noopener noreferrer">Superfund removals</a>, including properties referred by New York State. The New York State Department of Environmental Conservation also oversees <a href="https://dec.ny.gov/environmental-protection/site-cleanup/brownfield-and-state-superfund-programs" target="_blank" rel="noopener noreferrer">state Superfund and brownfield cleanups</a>. Legally responsible parties may be required to perform or fund remediation.</p>
+        <h3 class="commercial-subheading">Industrial Operations and Associated Disposal</h3>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Oldbury Electrochemical / Hooker Chemical<span class="process-location">Buffalo Avenue, Niagara Falls, New York</span></span></summary>
+          <div class="process-body">Commercial elemental-phosphorus production began in Niagara Falls in 1897. The industry generated phosphate slag containing naturally occurring radioactive elements. Hooker acquired Oldbury in 1956. The marker represents the later Hooker complex, not the precise location of Oldbury's historical furnaces.<span class="process-waste-route"><strong>Waste:</strong> Phosphate slag → local gravel, asphalt bedding and construction fill.</span><br><a href="https://extapps.dec.ny.gov/data/DecDocs/932019/Report.HW.932019.1998-11-16.CMS.pdf" target="_blank" rel="noopener noreferrer">Industrial site history ↗</a><br><button type="button" class="process-map-button" data-site-title="Hooker Iroquois St.">SHOW RELATED HOOKER COMPLEX ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Electromet / Union Carbide — commercial operations<span class="process-location">Niagara Falls, New York</span></span></summary>
+          <div class="process-body">After its federal contracts ended, Electromet processed uranium and thorium commercially under a state radioactive-materials license. DOE records document radioactive slag produced between August 1965 and April 1972.<span class="process-waste-route"><strong>Waste:</strong> 505 tons of radioactive slag → buried in drums onsite.</span><br><a href="https://lmpublicsearch.lm.doe.gov/LMSites/6222-NY.04-3.pdf#page=5" target="_blank" rel="noopener noreferrer">DOE site history ↗</a><br><button type="button" class="process-map-button" data-site-title="Union Carbide Metals Division / Former Electromet">SHOW ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Union Carbide landfill<span class="process-location">Niagara Falls Boulevard, Niagara Falls, New York</span></span></summary>
+          <div class="process-body">Radioactive waste from Union Carbide’s Linde and Electromet operations was transported to LOOW/NFSS. Union Carbide also operated its own landfill on Niagara Falls Boulevard. DOE records identify this dump as a possible destination for Electromet demolition rubble. Records uncovered by a private investigator hired to trace radioactive slag found at a Niagara Falls bowling alley showed that some Union Carbide waste was diverted, dumped locally or distributed as fill instead of reaching the federal storage site.<span class="process-waste-route"><strong>Waste:</strong> Industrial residues → company landfill or local fill; radioactivity and source of individual loads not established.</span><br><button type="button" class="process-map-button" data-site-title="Union Carbide Landfill 5600 Niagara Falls Boulevard Niagara Falls,">SHOW ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Titanium Alloys Manufacturing / TAM Ceramics<span class="process-location">Niagara Falls, New York</span></span></summary>
+          <div class="process-body">Commercial mineral-sand processing generated residues enriched in naturally occurring uranium and thorium. TAM also conducted separate federal nuclear-related work during the 1950s.<span class="process-waste-route"><strong>Waste:</strong> Commercial residues → allegedly used as fill at Upper Mountain Road (1938–1951; 2026 federal complaint).</span><br><button type="button" class="process-map-button" data-site-title="TAM Ceramics / Former NL Industries (National Lead)">SHOW ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Republic Steel / Riverbend<span class="process-location">South Buffalo, New York</span></span></summary>
+          <div class="process-body">The former Republic Steel property, now the Riverbend manufacturing site, contained radioactive slag identified during redevelopment in 2015. State records identify former iron and steel production as the likely source of the slag containing radium-226.<span class="process-waste-route"><strong>Waste:</strong> Slag → found onsite during redevelopment; other destinations not established.</span><br><a href="https://extapps.dec.ny.gov/data/DecDocs/V00619/Work%20Plan.VCP.V00619.2025-06-25.Fiber_Optic_Berm.pdf" target="_blank" rel="noopener noreferrer">NYSDEC radiological work records ↗</a><br><button type="button" class="process-map-button" data-site-title="Republic Steel / Riverbend — Area I">SHOW ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Pittsburgh Metallurgical / Globe Metallurgical<span class="process-location">Highland Avenue, Niagara Falls, New York</span></span></summary>
+          <div class="process-body">Ferroalloy manufacturing generated industrial residues. Later rail-improvement radiological surveys documented elevated areas at the Globe property.<span class="process-waste-route"><strong>Waste:</strong> Radioactive material → identified onsite; origin and off-site disposal not established.</span><br><button type="button" class="process-map-button" data-site-title="Globe Metallurgical — Highland Avenue">SHOW ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Vanadium Corporation of America<span class="process-location">Witmer Road, Niagara Falls, New York</span></span></summary>
+          <div class="process-body">Vanadium operated the Witmer Road ferroalloy plant from 1920 to 1964. Historical records identify substantial slag and industrial refuse disposal.<span class="process-waste-route"><strong>Waste:</strong> Radioactive fraction and specific disposal routes not established.</span><br><button type="button" class="process-map-button" data-site-title="Vanadium Corporation of America — Witmer Road Plant">SHOW ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Tonawanda Coke<span class="process-location">River Road, Tonawanda, New York</span></span></summary>
+          <div class="process-body">State cleanup records document radiological investigations at the former coke-manufacturing property. The presence of TENORM at a former industrial site does not identify its producer.<span class="process-waste-route"><strong>Waste:</strong> Radioactive waste origin and destination not established.</span><br><button type="button" class="process-map-button" data-site-title="Tonawanda Coke Corporation — former plant">SHOW ON MAP</button></div>
+        </details>
+        <h3 class="commercial-subheading">Disposal and Reuse Sites</h3>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Sabre Park / Fashion Outlets of Niagara Falls<span class="process-location">Factory Outlet Boulevard, Town of Niagara, New York</span></span></summary>
+          <div class="process-body">During mall expansion in 2014, a truck carrying excavated material triggered a radiation alarm approximately five times background. Follow-up screening found elevated readings and slag in the excavation. The source of this specific fill was not established by the initial investigation.<span class="process-waste-route"><strong>Waste:</strong> Radioactive slag → used as fill; source not established.</span><br><a href="https://extapps.dec.ny.gov/data/DecDocs/C932162/Report.BCP.C932162.2014-11-15.FinalFER-AppendicesA-F.pdf#page=143" target="_blank" rel="noopener noreferrer">2014 radiological work plan ↗</a><br><button type="button" class="process-map-button" data-site-title="Union Carbide Mall Landfill Dump - Sabre Park">SHOW ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Hooker / 102nd Street landfill<span class="process-location">102nd Street, Niagara Falls, New York</span></span></summary>
+          <div class="process-body">Historical records identify former Oldbury parcels and phosphorus-bearing chemical wastes at the landfill. This makes it relevant to the industrial disposal history, but the available records do not establish that radioactive slag was deposited there. Mapped as a historical research lead, not a confirmed radiological hotspot.<span class="process-waste-route"><strong>Waste:</strong> Phosphorus-bearing chemical waste → landfill; radioactive slag not confirmed.</span><br><a href="https://extapps.dec.ny.gov/data/DecDocs/932081/Report.HW.932081.1988-05-01.PhaseIGriffonPark.pdf#page=140" target="_blank" rel="noopener noreferrer">Historical disposal records ↗</a><br><button type="button" class="process-map-button" data-site-title="Hooker / 102nd Street landfill">SHOW ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Former Power City Warehouse / Tract I<span class="process-location">Highland Avenue, Niagara Falls, New York</span></span></summary>
+          <div class="process-body">The former battery manufacturing site was a recipient of industrial fill. Later demolition and investigations identified two areas of suspected radioactive metallurgical slag beneath warehouse floors; the findings do not establish that the battery factory produced the slag.<span class="process-waste-route"><strong>Waste:</strong> Suspected radioactive slag → found beneath warehouse floors.</span><br><button type="button" class="process-map-button" data-site-title="Tract I Highland Avenue / Former Power City Warehouse">SHOW ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Former Power City Warehouse / Tract II<span class="process-location">Highland and Beech avenues, Niagara Falls, New York</span></span></summary>
+          <div class="process-body">A 2012 radiological investigation confirmed TENORM slag associated with former regional elemental-phosphorus production in areas of the property, including former parking areas and underneath a warehouse floor. The 2018 final engineering report documents its removal.<span class="process-waste-route"><strong>Waste:</strong> Radioactive slag → reused onsite as fill; excavated material → out-of-state disposal.</span><br><a href="https://extapps.dec.ny.gov/data/DecDocs/932136/Report.HW.932136.2018-03-14.Final_FER-Text_Tables_%26_Figures.pdf#page=20" target="_blank" rel="noopener noreferrer">2018 final engineering report ↗</a><br><button type="button" class="process-map-button" data-site-title="Tract II Highland Avenue / Former Power City Warehouse">SHOW ON MAP</button></div>
+        </details>
+        <details class="process-step commercial-step" open>
+          <summary><span class="process-name">Former Witmer Road Drive-In<span class="process-location">4287 Witmer Road, Town of Niagara, New York</span></span></summary>
+          <div class="process-body">From approximately 1953 to 1986, a drive-in movie theater operated here beside Gill Creek. A limited June 2020 radiation survey recorded up to 24 µR/h against an 8 µR/h background. DEC reports that the elevated readings were not conveyed to the agency until August 2026. The source of the radioactive material has not been established.<span class="process-waste-route"><strong>Waste:</strong> Radioactive material → detected onsite; source and disposal history not established.</span><br><a href="https://www.niagaraorleanslandbank.com/documents/Witmer%20Rd%20Action%20Plan_Final%20August%202020.pdf#page=35" target="_blank" rel="noopener noreferrer">2020 radiological survey ↗</a><br><a href="https://extapps.dec.ny.gov/data/DecDocs/932118/Fact%20Sheet.HW.932118.2026-10-22.Supplemental_Investigation_to_Begin.pdf" target="_blank" rel="noopener noreferrer">DEC investigation notice ↗</a><br><button type="button" class="process-map-button" data-site-title="Former Witmer Road Drive-In — 2020 radiological survey">SHOW ON MAP</button></div>
+        </details>
+      </div>
+    </details>
+  </div>
+  </div>
+</section>
+<div id="flyoverZoom" role="group" aria-label="Map zoom">
+  <button id="flyoverZoomIn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+  <button id="flyoverZoomOut" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
@@ -463,7 +633,11 @@ const imagery=L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/service
 const shutter=document.createElement("div");
 shutter.className="flyover-shutter";shutter.setAttribute("aria-hidden","true");
 map.getContainer().append(shutter);
-const playButton=document.getElementById("flyoverPlay");
+const zoomInButton=document.getElementById("flyoverZoomIn");
+const zoomOutButton=document.getElementById("flyoverZoomOut");
+let zoomOffset=0,baseZoom=scenes[0].zoom;
+const clampZoom=zoom=>Math.min(18,Math.max(8,zoom));
+function updateZoomControls(){zoomInButton.disabled=map.getZoom()>=18;zoomOutButton.disabled=map.getZoom()<=8;}
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let playing=false,runId=0,sceneIndex=0,panIndex=0,phase="opening";
 const isActive=id=>playing&&id===runId;
@@ -496,7 +670,8 @@ async function dissolve(shot,id,hold){
   captureStill();
   await delay(180);
   if(!isActive(id))return false;
-  map.setView(shot.center,shot.zoom,{animate:false});
+  baseZoom=shot.zoom;
+  map.setView(shot.center,clampZoom(baseZoom+zoomOffset),{animate:false});
   await delay(300);
   if(!await waitForTiles(id,4000))return false;
   shutter.classList.remove("covered");
@@ -551,30 +726,136 @@ async function run(id){
     }
   }
 }
-function updateControl(){
-  const label=playing?"Pause flyover":"Play flyover";
-  playButton.setAttribute("aria-label",label);
-  playButton.title=label;
-  playButton.innerHTML=playing
-    ? '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14"/><rect x="12" y="3" width="4" height="14"/></svg>'
-    : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l13 7-13 7z"/></svg>';
-}
 function pause(){
   playing=false;++runId;
   map.stop();
   shutter.classList.remove("covered");shutter.replaceChildren();
-  updateControl();
 }
 function play(){
-  if(playing)return;
-  playing=true;const id=++runId;updateControl();
+  if(playing||reducedMotion.matches)return;
+  playing=true;const id=++runId;
   run(id).catch(error=>{console.error("Flyover interrupted",error);if(id===runId)pause()});
 }
-playButton.addEventListener("click",()=>playing?pause():play());
+function changeZoom(delta){
+  const next=clampZoom(map.getZoom()+delta);
+  if(next===map.getZoom())return;
+  pause();
+  zoomOffset=next-baseZoom;
+  map.setZoom(next,{animate:false});
+  updateZoomControls();
+  play();
+}
+zoomInButton.addEventListener("click",()=>changeZoom(1));
+zoomOutButton.addEventListener("click",()=>changeZoom(-1));
+map.on("zoomend",updateZoomControls);
+const informationPanel=document.getElementById("informationPanel");
+const informationPanelToggle=document.getElementById("informationPanelToggle");
+const flyoverPanelContent=document.getElementById("flyoverPanelContent");
+function setPanelCollapsed(collapsed){
+  informationPanel.classList.toggle("is-collapsed",collapsed);
+  flyoverPanelContent.inert=collapsed;
+  informationPanelToggle.setAttribute("aria-expanded",String(!collapsed));
+  informationPanelToggle.setAttribute("aria-label",collapsed?"Open information panel":"Close information panel");
+}
+informationPanelToggle.addEventListener("click",()=>setPanelCollapsed(!informationPanel.classList.contains("is-collapsed")));
+const sceneTargets={
+  "linde": [
+    1
+  ],
+  "electromet": [
+    2
+  ],
+  "hooker": [
+    3
+  ],
+  "loow": [
+    4
+  ],
+  "bliss": [
+    5
+  ],
+  "bethlehem": [
+    6
+  ],
+  "guterl": [
+    7
+  ],
+  "carborundum": [
+    8
+  ],
+  "bell": [
+    9
+  ],
+  "Hooker Iroquois St.": [
+    10
+  ],
+  "Union Carbide Metals Division / Former Electromet": [
+    11
+  ],
+  "Union Carbide Landfill 5600 Niagara Falls Boulevard Niagara Falls,": [
+    11,
+    0
+  ],
+  "TAM Ceramics / Former NL Industries (National Lead)": [
+    12
+  ],
+  "Republic Steel / Riverbend — Area I": [
+    13
+  ],
+  "Globe Metallurgical — Highland Avenue": [
+    14
+  ],
+  "Vanadium Corporation of America — Witmer Road Plant": [
+    14,
+    0
+  ],
+  "Tonawanda Coke Corporation — former plant": [
+    15
+  ],
+  "Union Carbide Mall Landfill Dump - Sabre Park": [
+    24
+  ],
+  "Hooker / 102nd Street landfill": [
+    17
+  ],
+  "Tract I Highland Avenue / Former Power City Warehouse": [
+    25
+  ],
+  "Tract II Highland Avenue / Former Power City Warehouse": [
+    25,
+    0
+  ],
+  "Former Witmer Road Drive-In — 2020 radiological survey": [
+    21,
+    0
+  ]
+};
+function jumpToScene(key){
+  const destination=sceneTargets[key];
+  if(!destination)return;
+  const [index,localIndex]=destination;
+  pause();
+  sceneIndex=index;
+  const scene=scenes[index];
+  panIndex=localIndex===undefined?0:localIndex+1;
+  phase="opening";
+  baseZoom=scene.zoom;
+  setPanelCollapsed(true);
+  informationPanelToggle.focus({preventScroll:true});
+  map.setView(localIndex===undefined?scene.center:scene.pan[localIndex],clampZoom(baseZoom+zoomOffset),{animate:false});
+  updateZoomControls();
+  play();
+}
+document.getElementById("processView").addEventListener("click",event=>{
+  const item=event.target.closest("[data-process],[data-site-title]");
+  if(!item)return;
+  event.preventDefault();event.stopPropagation();
+  jumpToScene(item.dataset.process||item.dataset.siteTitle);
+});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)map.invalidateSize({pan:false})});
 window.addEventListener("resize",()=>map.invalidateSize({pan:false}),{passive:true});
-map.whenReady(()=>{updateControl();if(!reducedMotion.matches)play()});
-reducedMotion.addEventListener("change",event=>{if(event.matches)pause()});
+map.whenReady(()=>{updateZoomControls();play()});
+reducedMotion.addEventListener("change",event=>{if(event.matches)pause();else play()});
 </script>
 <script src="../site.js?v=1.3"></script>
 </body>

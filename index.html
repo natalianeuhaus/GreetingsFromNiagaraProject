@@ -43,7 +43,6 @@
     <p class="global-menu-kicker">GREETINGS FROM NIAGARA</p>
     <nav class="global-menu-nav" aria-label="Main navigation">
       <a class="active" href="index.html">Interactive Map</a>
-      <a href="flyover/">Flyover</a>
       <a href="about.html">About</a>
       <a href="history.html">History</a>
       <a href="voices.html">Voices from Niagara</a>
@@ -52,6 +51,7 @@
       <a href="necra.html">Survey Updates &amp; Resources</a>
       <a href="reca-eeoicpa.html">RECA &amp; EEOICPA</a>
       <a href="exhibitions.html">Exhibitions</a>
+      <a href="flyover/">Flyover</a>
       <a href="contact.html">Contact</a>
     </nav>
 
@@ -2569,6 +2569,11 @@ universalSearch.addEventListener("keydown",async event=>{
 document.getElementById("moreSources").addEventListener("click",()=>{sourceLimit+=35;renderSources()});
 
 renderSurvey();renderSources();buildCorrectedSurveyMarkers();
+const requestedPanelView=new URLSearchParams(window.location.search).get("view");
+if(["processView","surveyView","mapView","archiveView"].includes(requestedPanelView)){
+  setInformationPanelCollapsed(false);
+  document.querySelector(`.tab[data-view="${requestedPanelView}"]`)?.click();
+}
 const all=L.featureGroup([...siteMarkers,...factorySurveyMarkers,...brownfieldMarkers,...brownfieldHotspotMarkers,...modernMarkers,...aerialMapLayers,...Object.values(surveyMarkerById)]);
 // Apply the same zoom-and-centered-popup behavior to every existing point symbol.
 map.eachLayer(layer=>enableUniformSymbolZoomInLayer(layer));
