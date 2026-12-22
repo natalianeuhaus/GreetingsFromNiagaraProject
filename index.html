@@ -1071,7 +1071,40 @@ function clearProcessSelection(){
 }
 
 
+// Calculate the unobstructed map area, excluding the site header and information panel.
+function popupVisibleBounds(){
+  const mapRect=map.getContainer().getBoundingClientRect();
+  const header=document.querySelector(".map-site-header");
+  const headerRect=header ? header.getBoundingClientRect() : null;
+  const panel=document.getElementById("informationPanel");
+  const margin=24;
+  let left=Math.max(mapRect.left,0)+margin;
+  let right=Math.min(mapRect.right,window.innerWidth)-margin;
+  let top=Math.max(mapRect.top,0,headerRect ? headerRect.bottom : 0)+margin;
+  let bottom=Math.min(mapRect.bottom,window.innerHeight)-margin;
+  if(panel && !panel.classList.contains("is-collapsed")){
+    const rect=panel.getBoundingClientRect();
+    if(rect.right>left && rect.left<right && rect.bottom>top && rect.top<bottom){
+      const rightStart=Math.max(left,rect.right+margin);
+      const belowStart=Math.max(top,rect.bottom+margin);
+      const aboveEnd=Math.min(bottom,rect.top-margin);
+      if(right-rightStart>=280){
+        left=rightStart;
+      }else if(bottom-belowStart>=220){
+        top=belowStart;
+      }else if(aboveEnd-top>=220){
+        bottom=aboveEnd;
+      }else{
+        left=rightStart;
+      }
+    }
+  }
+  return {left,right,top,bottom,width:right-left,height:bottom-top};
+}
+
+let popupPositionSequence=0;
 function positionProcessPopup(marker,config){
+  const sequence=++popupPositionSequence;
   const selectedPopup=marker.getPopup && marker.getPopup();
   if(selectedPopup && config && config.popupTitle){
     let content=selectedPopup.getContent();
@@ -1085,32 +1118,43 @@ function positionProcessPopup(marker,config){
     }
   }
 
+  // On narrow screens only, make room if the open panel would hide the popup.
+  const initialArea=popupVisibleBounds();
+  const panel=document.getElementById("informationPanel");
+  if(panel && !panel.classList.contains("is-collapsed") &&
+     (initialArea.width<280 || initialArea.height<220)){
+    setInformationPanelCollapsed(true);
+  }
+
   window.setTimeout(()=>{
+    if(sequence!==popupPositionSequence || !selectedPopup)return;
+    const area=popupVisibleBounds();
+    // Limit the content to the available space; long records remain scrollable.
+    if(!selectedPopup._niagaraBaseDimensions){
+      selectedPopup._niagaraBaseDimensions={
+        maxWidth:selectedPopup.options.maxWidth,
+        maxHeight:selectedPopup.options.maxHeight
+      };
+    }
+    const base=selectedPopup._niagaraBaseDimensions;
+    selectedPopup.options.maxWidth=Math.max(160,Math.min(base.maxWidth||340,area.width-44));
+    selectedPopup.options.maxHeight=Math.max(80,Math.min(base.maxHeight||Infinity,area.height-66));
+    const autoPan=selectedPopup.options.autoPan;
+    selectedPopup.options.autoPan=false;
     marker.openPopup();
+    selectedPopup.update();
+    selectedPopup.options.autoPan=autoPan;
 
-    // Center the entire popup inside the usable map area to the right of the sidebar.
     window.setTimeout(()=>{
-      const popup=marker.getPopup && marker.getPopup();
-      const popupElement=popup && popup.getElement ? popup.getElement() : null;
-      const mapElement=map.getContainer();
-      const panel=document.querySelector(".sidebar") || document.querySelector(".panel") || document.querySelector("#sidebar");
-      if(!popupElement || !mapElement)return;
-
+      if(sequence!==popupPositionSequence || !map.hasLayer(selectedPopup))return;
+      const popupElement=selectedPopup.getElement();
+      if(!popupElement)return;
+      const usable=popupVisibleBounds();
       const popupRect=popupElement.getBoundingClientRect();
-      const mapRect=mapElement.getBoundingClientRect();
-      const panelRect=panel ? panel.getBoundingClientRect() : null;
-      const margin=24;
-      const usableLeft=Math.max(mapRect.left, panelRect ? panelRect.right : mapRect.left)+margin;
-      const usableRight=mapRect.right-margin;
-      const usableTop=mapRect.top+margin;
-      const usableBottom=mapRect.bottom-margin;
-
-      const desiredX=(usableLeft+usableRight)/2;
-      const desiredY=(usableTop+usableBottom)/2;
+      const desiredX=(usable.left+usable.right)/2;
+      const desiredY=(usable.top+usable.bottom)/2;
       const popupX=(popupRect.left+popupRect.right)/2;
       const popupY=(popupRect.top+popupRect.bottom)/2;
-
-      // panBy moves the map beneath the popup, so current-minus-desired centers it.
       const shiftX=popupX-desiredX;
       const shiftY=popupY-desiredY;
       if(Math.abs(shiftX)>2 || Math.abs(shiftY)>2){
@@ -1175,7 +1219,6 @@ function focusProcessSite(key){
   window.setTimeout(()=>positionProcessPopup(marker,config),520);
 }
 
-// Keep each group's records collapsed by default, and reset them on parent toggles.
 // Factory and disposal cards start expanded and can be toggled independently.
 
 document.getElementById("processView").addEventListener("click",event=>{
@@ -1208,8 +1251,9 @@ document.getElementById("processView").addEventListener("click",event=>{
     if(checkbox)checkbox.checked=true;
   }
 
-  focusVisible(marker.getLatLng(),16,{duration:1.1});
-  window.setTimeout(()=>marker.openPopup(),720);
+  map.closePopup();
+  focusVisible(marker.getLatLng(),16);
+  window.setTimeout(()=>positionProcessPopup(marker,null),520);
 });
 
 
